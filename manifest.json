@@ -1,11 +1,19 @@
 {
-  "background_color": "#ffffff",
-  "dir": "ltr",
-  "display": "standalone",
   "name": "StepFlow",
-  "orientation": "any",
-  "scope": "/",
   "short_name": "StepFlow",
-  "start_url": "https://dynamic-dieffenbachia-f30893.netlify.app/",
-  "theme_color": "#ffffff"
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "dir": "ltr",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }

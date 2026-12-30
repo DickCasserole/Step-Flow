@@ -1,0 +1,11 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "StepFlow",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "StepFlow",
+  "start_url": "https://dynamic-dieffenbachia-f30893.netlify.app/",
+  "theme_color": "#ffffff"
+}

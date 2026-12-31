@@ -1,9 +1,11 @@
-<DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
   <title>StepFlow</title>
+  <link rel="manifest" href="./manifest.json" />
   <style>
     /* =========================================================================
        1. DESIGN TOKENS & BASE RESET
@@ -52,20 +54,19 @@
     }
 
     html, body {
-      height: 100%;
+      width: 100%;
+      max-width: 100vw;
+      min-height: 100dvh;
       background: var(--bg-deep);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       line-height: 1.4;
       overflow-x: hidden;
       overflow-y: auto;
-      scrollbar-gutter: stable;
     }
 
     body {
-      display: flex;
-      justify-content: center;
-      align-items: stretch;
+      display: block;
     }
 
     button, input, textarea {
@@ -86,17 +87,25 @@
     .hidden { display: none !important; }
 
     /* =========================================================================
-       2. APP SHELL & VIEWS
+       2. APP SHELL & VIEWS (EDGE-TO-EDGE ON MOBILE, CENTERED ON DESKTOP)
        ========================================================================= */
     .app-shell {
       width: 100%;
-      max-width: 480px;
+      max-width: 100vw;
       min-height: 100dvh;
+      margin: 0 auto;
       background: var(--bg);
       display: flex;
       flex-direction: column;
       position: relative;
-      box-shadow: 0 0 60px rgba(0, 0, 0, 0.6);
+      overflow-x: hidden;
+    }
+
+    @media (min-width: 540px) {
+      .app-shell {
+        max-width: 480px;
+        box-shadow: 0 0 60px rgba(0, 0, 0, 0.6);
+      }
     }
 
     .view {
@@ -104,6 +113,7 @@
       flex-direction: column;
       flex: 1;
       min-height: 100dvh;
+      width: 100%;
     }
 
     .view.active {
@@ -146,6 +156,7 @@
       background: rgba(15, 23, 42, 0.94);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
+      width: 100%;
     }
 
     .brand-row {
@@ -266,6 +277,7 @@
       flex-direction: column;
       gap: 14px;
       padding: 16px 16px 36px;
+      width: 100%;
     }
 
     .card-panel {
@@ -273,6 +285,7 @@
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       padding: 15px;
+      width: 100%;
     }
 
     .field-label {
@@ -373,6 +386,7 @@
       flex-direction: column;
       gap: 12px;
       padding: 16px 16px 92px;
+      width: 100%;
     }
 
     .fab-add {
@@ -399,7 +413,6 @@
     .fab-add:hover { filter: brightness(1.06); transform: scale(1.05); }
     .fab-add:active { transform: scale(0.94); }
 
-    /* Locked card padding & gap so titles never shift between Compact and Full */
     .routine-card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -408,6 +421,7 @@
       display: flex;
       flex-direction: column;
       gap: 11px;
+      width: 100%;
     }
 
     .routine-card-top {
@@ -666,6 +680,7 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
+      width: 100%;
     }
 
     .step-card {
@@ -676,6 +691,7 @@
       display: flex;
       flex-direction: column;
       gap: 11px;
+      width: 100%;
     }
 
     .step-card.type-timer { border-left: 4px solid var(--emerald); }
@@ -839,6 +855,7 @@
       border: 1px dashed var(--border-strong);
       border-radius: var(--radius-lg);
       padding: 14px;
+      width: 100%;
     }
 
     .add-step-grid {
@@ -1345,25 +1362,21 @@
           <span id="runner-up-next-meta" class="badge badge-muted"></span>
         </div>
 
-        <!-- Get Ready Footer -->
         <div id="footer-ready" class="footer-grid single hidden">
           <button id="btn-ready-skip" class="btn btn-secondary btn-lg" type="button">Skip Countdown →</button>
         </div>
 
-        <!-- Timer Footer -->
         <div id="footer-timer" class="footer-grid hidden">
           <button id="btn-prev-timer" class="btn btn-secondary" type="button">← Prev</button>
           <button id="btn-timer-toggle" class="btn btn-emerald" type="button">Pause</button>
           <button id="btn-next-timer" class="btn btn-secondary" type="button">Next →</button>
         </div>
 
-        <!-- Rest Footer -->
         <div id="footer-rest" class="footer-grid two hidden">
           <button id="btn-rest-toggle" class="btn btn-secondary" type="button">Pause</button>
           <button id="btn-rest-skip" class="btn btn-sky" type="button">Skip Rest →</button>
         </div>
 
-        <!-- Reps Footer -->
         <div id="footer-reps" class="footer-grid two hidden">
           <button id="btn-prev-reps" class="btn btn-secondary" type="button">← Prev</button>
           <button id="btn-reps-done" class="btn btn-indigo" type="button">Complete / Next →</button>
@@ -1419,7 +1432,6 @@
       </header>
 
       <div class="page-body">
-        <!-- 1. Get Ready Countdown -->
         <div class="card-panel accordion-card" data-accordion="ready">
           <button type="button" class="accordion-header" aria-expanded="false">
             <span style="color: var(--indigo-light);">Get Ready Countdown</span>
@@ -1444,7 +1456,6 @@
           </div>
         </div>
 
-        <!-- 2. Default Rest Between Steps -->
         <div class="card-panel accordion-card" data-accordion="rest">
           <button type="button" class="accordion-header" aria-expanded="false">
             <span style="color: var(--sky-light);">Default Rest Between Steps</span>
@@ -1479,7 +1490,6 @@
           </div>
         </div>
 
-        <!-- 3. Audio & Haptics -->
         <div class="card-panel accordion-card" data-accordion="audio">
           <button type="button" class="accordion-header" aria-expanded="false">
             <span style="color: var(--emerald);">Audio &amp; Haptics</span>
@@ -1510,7 +1520,6 @@
           </div>
         </div>
 
-        <!-- 4. Completion History -->
         <div class="card-panel accordion-card" data-accordion="history">
           <button type="button" class="accordion-header" aria-expanded="false">
             <span style="color: var(--emerald);">Completion History</span>
@@ -1524,7 +1533,6 @@
           </div>
         </div>
 
-        <!-- 5. Backup & Restore -->
         <div class="card-panel accordion-card" data-accordion="backup">
           <button type="button" class="accordion-header" aria-expanded="false">
             <span style="color: var(--indigo-light);">Backup &amp; Restore</span>
@@ -1633,10 +1641,9 @@
       let importMode = 'merge';
       let confirmHandler = null;
 
-      // Active runner state
       let activeRoutine = null;
       let currentStepIndex = 0;
-      let runnerPhase = 'idle'; // 'ready' | 'step'
+      let runnerPhase = 'idle';
       let timeRemaining = 0;
       let timerRunning = false;
       let timerHandle = null;
@@ -1988,7 +1995,6 @@
           ? routine.steps.map((s) => ({ ...s }))
           : [normalizeStep({ type: 'timer', title: 'Warmup', duration: 30 }, 0)];
 
-        // Start compact for existing multi-step routines; expand first step if creating new
         expandedStepIds = new Set();
         if (!routine && draftSteps[0]) {
           expandedStepIds.add(draftSteps[0].id);
@@ -2138,7 +2144,7 @@
       }
 
       /* =======================================================================
-         8. ACTIVE RUNNER (RUNS EXACT SAVED STEP LIST — NO DOUBLE-RESTING)
+         8. ACTIVE RUNNER
          ======================================================================= */
       function stopRunnerTimer() {
         if (timerHandle) {
@@ -2444,7 +2450,6 @@
          10. EVENT BINDING & INITIALIZATION
          ======================================================================= */
       function bindEvents() {
-        // Home: Floating '+' button & Settings gear
         document.getElementById('btn-new-routine').addEventListener('click', () => openEditor(null));
         document.getElementById('btn-open-settings').addEventListener('click', () => {
           syncSettingsUI();
@@ -2456,7 +2461,6 @@
           showView('view-settings');
         });
 
-        // Home: Delegated card actions
         document.getElementById('routines-list').addEventListener('click', (e) => {
           const btn = e.target.closest('button[data-act]');
           if (!btn) return;
@@ -2499,11 +2503,9 @@
           }
         });
 
-        // Editor header
         document.getElementById('btn-editor-back').addEventListener('click', () => showView('view-home'));
         document.getElementById('btn-editor-save').addEventListener('click', saveEditor);
 
-        // Editor: Compact All / Expand All
         document.getElementById('btn-collapse-all-steps').addEventListener('click', () => {
           expandedStepIds.clear();
           renderEditorSteps();
@@ -2513,7 +2515,6 @@
           renderEditorSteps();
         });
 
-        // Editor: Add step buttons (auto-collapses prior steps & expands the new step)
         document.querySelectorAll('[data-add-type]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const type = btn.dataset.addType;
@@ -2546,7 +2547,6 @@
           });
         });
 
-        // Editor: Delegated step list events
         const stepsListEl = document.getElementById('editor-steps-list');
         stepsListEl.addEventListener('click', (e) => {
           const typeBtn = e.target.closest('button[data-step-type]');
@@ -2639,7 +2639,6 @@
           e.target.value = '';
         });
 
-        // Runner controls
         document.getElementById('btn-runner-exit').addEventListener('click', () => {
           stopRunnerTimer();
           showView('view-home');
@@ -2660,14 +2659,12 @@
           btn.addEventListener('click', () => adjustTimer(parseInt(btn.dataset.adjust, 10) || 0));
         });
 
-        // Complete screen actions
         document.getElementById('btn-complete-again').addEventListener('click', () => {
           if (activeRoutine) startRunner(activeRoutine);
           else showView('view-home');
         });
         document.getElementById('btn-complete-home').addEventListener('click', () => showView('view-home'));
 
-        // Lightbox on image tap (no overlay badge)
         document.getElementById('runner-image-wrap').addEventListener('click', () => {
           const src = document.getElementById('runner-step-image').src;
           if (!src) return;
@@ -2682,7 +2679,6 @@
           if (e.target.id === 'modal-lightbox') document.getElementById('modal-lightbox').classList.remove('open');
         });
 
-        // Settings navigation & accordions
         document.getElementById('btn-settings-back').addEventListener('click', () => {
           renderHome();
           showView('view-home');
@@ -2696,7 +2692,6 @@
           });
         });
 
-        // Settings auto-save controls
         document.getElementById('setting-ready-enabled').addEventListener('change', (e) => {
           settings.readyEnabled = e.target.checked;
           saveSettings();
@@ -2751,7 +2746,6 @@
           showToast('Playing test chime');
         });
 
-        // Reset all completion counts
         document.getElementById('btn-reset-all-counts').addEventListener('click', () => {
           openConfirm(
             'Reset all completion counts?',
@@ -2766,7 +2760,6 @@
           );
         });
 
-        // Backup & Restore
         const setImportMode = (mode) => {
           importMode = mode === 'replace' ? 'replace' : 'merge';
           document.getElementById('btn-import-mode-merge').classList.toggle('active', importMode === 'merge');
@@ -2824,7 +2817,6 @@
           importBackupJson(document.getElementById('textarea-backup-json').value);
         });
 
-        // Confirmation modal
         document.getElementById('btn-confirm-cancel').addEventListener('click', closeConfirm);
         document.getElementById('modal-confirm').addEventListener('click', (e) => {
           if (e.target.id === 'modal-confirm') closeConfirm();

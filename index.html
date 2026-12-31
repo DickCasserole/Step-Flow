@@ -1,11 +1,9 @@
-<!DOCTYPE html>
+<DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>StepFlow</title>
-  <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#0f172a">
   <style>
     /* =========================================================================
        1. DESIGN TOKENS & BASE RESET
@@ -616,34 +614,9 @@
       align-items: center;
     }
 
-    .empty-state {
-      text-align: center;
-      padding: 42px 20px;
-      background: var(--card);
-      border: 1px dashed var(--border-strong);
-      border-radius: var(--radius-lg);
-      color: var(--text-muted);
-      font-size: 0.9rem;
-    }
-
     /* =========================================================================
        6. ROUTINE BUILDER / EDITOR
        ========================================================================= */
-    .rest-override-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid rgba(148, 163, 184, 0.12);
-    }
-
-    .rest-override-row.disabled {
-      opacity: 0.4;
-      pointer-events: none;
-    }
-
     .stepper-inline {
       display: inline-flex;
       align-items: center;
@@ -660,17 +633,46 @@
       font-weight: 800;
     }
 
+    .editor-steps-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 2px;
+    }
+
+    .editor-steps-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .toolbar-link-btn {
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .toolbar-link-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
     .editor-steps-list {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
     .step-card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 14px;
+      padding: 12px 14px;
       display: flex;
       flex-direction: column;
       gap: 11px;
@@ -687,21 +689,84 @@
       gap: 8px;
     }
 
+    .step-compact-summary {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .step-compact-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .step-compact-meta {
+      font-size: 0.76rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .step-compact-meta.timer { color: var(--emerald); }
+    .step-compact-meta.reps { color: var(--indigo-light); }
+    .step-compact-meta.rest { color: var(--sky-light); }
+
+    .step-expand-btn {
+      padding: 5px 10px;
+      border-radius: 9px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.75rem;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .step-expand-btn:hover {
+      background: var(--card-elevated);
+      border-color: var(--border-strong);
+    }
+
+    .step-card.compact {
+      padding: 10px 12px;
+      gap: 0;
+    }
+
+    .step-card.compact .step-body {
+      display: none;
+    }
+
+    .step-card:not(.compact) .step-body {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      padding-top: 2px;
+    }
+
     .step-card-actions {
       display: flex;
       align-items: center;
       gap: 5px;
+      flex-shrink: 0;
     }
 
     .mini-btn {
-      width: 32px;
-      height: 32px;
+      width: 30px;
+      height: 30px;
       border-radius: 9px;
       background: var(--bg);
       border: 1px solid var(--border);
       color: var(--text-muted);
       font-weight: 800;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -1213,33 +1278,12 @@
           <textarea id="input-routine-notes" class="notes-input" rows="2" placeholder="Optional description or cues..."></textarea>
         </div>
 
-        <div class="card-panel">
-          <div class="toggle-row">
-            <div>
-              <div style="font-size: 0.9rem; font-weight: 800; color: var(--sky-light);">Auto-Add Rest</div>
-              <div id="editor-rest-subtitle" style="font-size: 0.74rem; color: var(--text-muted);">Off — no rest cards auto-added</div>
-            </div>
-            <label class="switch sky">
-              <input id="input-routine-rest-override" type="checkbox" />
-              <span class="slider"></span>
-            </label>
-          </div>
-          <div id="editor-rest-controls" class="rest-override-row disabled">
-            <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted);">Rest seconds</span>
-            <div class="stepper-inline">
-              <button id="btn-editor-rest-minus" class="stepper-btn" type="button">-5s</button>
-              <input id="input-routine-rest-seconds" class="num-input" type="number" min="5" max="600" value="30" style="width: 70px; text-align: center; padding: 7px;" />
-              <button id="btn-editor-rest-plus" class="stepper-btn" type="button">+5s</button>
-            </div>
-          </div>
-          <button id="btn-insert-rests" class="btn btn-secondary btn-sm" type="button" style="width: 100%; margin-top: 12px; color: var(--sky-light); border-color: var(--sky-border);">
-            Insert ❤️ Rest Between Steps
-          </button>
-        </div>
-
-        <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 2px;">
+        <div class="editor-steps-header">
           <span class="field-label" style="margin: 0;">Steps (<span id="editor-step-count">0</span>)</span>
-          <span style="font-size: 0.72rem; color: var(--text-dim);">Reorder, edit, or add images</span>
+          <div class="editor-steps-toolbar">
+            <button id="btn-collapse-all-steps" class="toolbar-link-btn" type="button">Compact All</button>
+            <button id="btn-expand-all-steps" class="toolbar-link-btn" type="button">Expand All</button>
+          </div>
         </div>
 
         <div id="editor-steps-list" class="editor-steps-list"></div>
@@ -1585,6 +1629,7 @@
       let settings = { ...DEFAULT_SETTINGS };
       let editingRoutineId = null;
       let draftSteps = [];
+      let expandedStepIds = new Set();
       let importMode = 'merge';
       let confirmHandler = null;
 
@@ -1599,7 +1644,7 @@
       let audioCtx = null;
 
       /* =======================================================================
-         4. HELPERS & WEB AUDIO API
+         3. HELPERS & WEB AUDIO API
          ======================================================================= */
       function uid() {
         return 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
@@ -1623,13 +1668,18 @@
       }
 
       function getEditorAutoRestSeconds() {
-        const overrideEl = document.getElementById('input-routine-rest-override');
-        const overrideSecEl = document.getElementById('input-routine-rest-seconds');
-        if (!overrideEl || !overrideEl.checked) {
-          return 0;
-        }
-        const custom = parseInt(overrideSecEl ? overrideSecEl.value : '30', 10);
-        return (!Number.isNaN(custom) && custom > 0) ? custom : 30;
+        return settings.autoRestByDefault
+          ? (parseInt(settings.defaultRestSeconds, 10) || 30)
+          : 0;
+      }
+
+      function syncEditorRestUI() {
+        const hint = document.getElementById('add-step-rest-hint');
+        if (!hint) return;
+        const effRest = getEditorAutoRestSeconds();
+        hint.textContent = effRest > 0
+          ? `Auto-adds a ${effRest}s ❤️ Rest card before each new Timer or Reps step`
+          : 'Auto-add rest is off (change in Settings)';
       }
 
       function estimateRoutineSeconds(routine) {
@@ -1760,7 +1810,7 @@
       }
 
       /* =======================================================================
-         5. DATA PERSISTENCE
+         4. DATA PERSISTENCE
          ======================================================================= */
       function normalizeStep(s, idx) {
         const type = s && (s.type === 'reps' || s.type === 'rest') ? s.type : 'timer';
@@ -1822,7 +1872,7 @@
       }
 
       /* =======================================================================
-         6. CONFIRMATION MODAL
+         5. CONFIRMATION MODAL
          ======================================================================= */
       function openConfirm(title, message, okText, onConfirm) {
         document.getElementById('confirm-title').textContent = title;
@@ -1838,14 +1888,13 @@
       }
 
       /* =======================================================================
-         7. HOME VIEW RENDERING
+         6. HOME VIEW RENDERING
          ======================================================================= */
       function renderHome() {
         const listEl = document.getElementById('routines-list');
         listEl.innerHTML = '';
 
         if (!routines.length) {
-          listEl.innerHTML = '<div class="empty-state">No routines yet. Tap the emerald <strong>+</strong> button below to create your first routine.</div>';
           return;
         }
 
@@ -1928,83 +1977,38 @@
       /* =======================================================================
          7. ROUTINE BUILDER / EDITOR
          ======================================================================= */
-      function syncEditorRestUI() {
-        const enabled = document.getElementById('input-routine-rest-override').checked;
-        document.getElementById('editor-rest-controls').classList.toggle('disabled', !enabled);
-        const effRest = getEditorAutoRestSeconds();
-        const subtitle = document.getElementById('editor-rest-subtitle');
-        subtitle.textContent = enabled
-          ? `On — inserts ${effRest}s ❤️ Rest cards`
-          : 'Off — no ❤️ Rest cards will be auto-added';
-
-        const insertBtn = document.getElementById('btn-insert-rests');
-        if (insertBtn) {
-          insertBtn.disabled = !enabled;
-          insertBtn.title = enabled ? 'Insert missing ❤️ Rest cards between steps' : 'Turn Auto-Add Rest on to insert rests';
-        }
-
-        const hint = document.getElementById('add-step-rest-hint');
-        if (hint) {
-          hint.textContent = enabled && effRest > 0
-            ? `Auto-adds a ${effRest}s ❤️ Rest card before each new Timer or Reps step`
-            : 'Auto-add rest is off for this routine';
-        }
-      }
-
-      function insertMissingRestsBetweenSteps() {
-        const restSec = getEditorAutoRestSeconds();
-        if (restSec <= 0) {
-          showToast('Turn Auto-Add Rest on first');
-          return;
-        }
-        if (draftSteps.length < 2) {
-          showToast('Add at least 2 steps first');
-          return;
-        }
-        const nextSteps = [];
-        let inserted = 0;
-        for (let i = 0; i < draftSteps.length; i++) {
-          const cur = draftSteps[i];
-          nextSteps.push(cur);
-          const next = draftSteps[i + 1];
-          if (next && cur.type !== 'rest' && next.type !== 'rest') {
-            nextSteps.push(normalizeStep({
-              type: 'rest',
-              title: 'Rest',
-              duration: restSec,
-              reps: 1,
-              notes: '',
-              image: null
-            }, nextSteps.length));
-            inserted += 1;
-          }
-        }
-        if (inserted > 0) {
-          draftSteps = nextSteps;
-          renderEditorSteps();
-          showToast(`Inserted ${inserted} ❤️ Rest step${inserted === 1 ? '' : 's'}`);
-        } else {
-          showToast('Rests already exist between all steps');
-        }
-      }
-
       function openEditor(routine) {
         editingRoutineId = routine ? routine.id : null;
         document.getElementById('editor-heading').textContent = routine ? 'Edit Routine' : 'New Routine';
         document.getElementById('input-routine-title').value = routine ? routine.title : '';
         document.getElementById('input-routine-notes').value = routine ? (routine.notes || '') : '';
-        document.getElementById('input-routine-rest-override').checked = routine
-          ? Boolean(routine.restOverrideEnabled)
-          : Boolean(settings.autoRestByDefault);
-        document.getElementById('input-routine-rest-seconds').value = routine ? routine.restOverrideSeconds : settings.defaultRestSeconds;
         syncEditorRestUI();
 
         draftSteps = routine
           ? routine.steps.map((s) => ({ ...s }))
           : [normalizeStep({ type: 'timer', title: 'Warmup', duration: 30 }, 0)];
 
+        // Start compact for existing multi-step routines; expand first step if creating new
+        expandedStepIds = new Set();
+        if (!routine && draftSteps[0]) {
+          expandedStepIds.add(draftSteps[0].id);
+        }
+
         renderEditorSteps();
         showView('view-editor');
+      }
+
+      function updateCompactSummaryEl(card, step, idx) {
+        const titleEl = card.querySelector('.step-compact-title');
+        const metaEl = card.querySelector('.step-compact-meta');
+        const icon = step.type === 'reps' ? '🔁' : (step.type === 'rest' ? '❤️' : '⏱️');
+        const label = (step.title || '').trim() || (step.type === 'rest' ? 'Rest' : `Step ${idx + 1}`);
+        const meta = step.type === 'reps' ? `${step.reps} reps` : formatMMSS(step.duration);
+        if (titleEl) titleEl.textContent = `#${idx + 1} ${icon} ${label}`;
+        if (metaEl) {
+          metaEl.textContent = meta;
+          metaEl.className = `step-compact-meta ${step.type}`;
+        }
       }
 
       function renderEditorSteps() {
@@ -2013,10 +2017,13 @@
         container.innerHTML = '';
 
         draftSteps.forEach((step, idx) => {
+          const isExpanded = expandedStepIds.has(step.id);
           const card = document.createElement('div');
-          card.className = `step-card type-${step.type}`;
-          const badgeClass = step.type === 'reps' ? 'badge-indigo' : (step.type === 'rest' ? 'badge-sky' : 'badge-emerald');
-          const badgeText = step.type === 'reps' ? '🔁 Reps' : (step.type === 'rest' ? '❤️ Rest' : '⏱️ Timer');
+          card.className = `step-card type-${step.type}${isExpanded ? '' : ' compact'}`;
+
+          const icon = step.type === 'reps' ? '🔁' : (step.type === 'rest' ? '❤️' : '⏱️');
+          const label = (step.title || '').trim() || (step.type === 'rest' ? 'Rest' : `Step ${idx + 1}`);
+          const meta = step.type === 'reps' ? `${step.reps} reps` : formatMMSS(step.duration);
 
           const totalSec = Math.max(0, parseInt(step.duration, 10) || 0);
           const mins = Math.floor(totalSec / 60);
@@ -2046,35 +2053,43 @@
 
           card.innerHTML = `
             <div class="step-card-top">
-              <span class="badge ${badgeClass}">${badgeText} · #${idx + 1}</span>
+              <div class="step-compact-summary">
+                <span class="step-compact-title">#${idx + 1} ${icon} ${escapeHtml(label)}</span>
+                <span class="step-compact-meta ${step.type}">${meta}</span>
+              </div>
               <div class="step-card-actions">
+                <button type="button" class="step-expand-btn" data-step-act="toggle" data-idx="${idx}">
+                  ${isExpanded ? 'Done' : 'Edit'}
+                </button>
                 <button type="button" class="mini-btn" data-step-act="up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''} aria-label="Move up">↑</button>
                 <button type="button" class="mini-btn" data-step-act="down" data-idx="${idx}" ${idx === draftSteps.length - 1 ? 'disabled' : ''} aria-label="Move down">↓</button>
                 <button type="button" class="mini-btn" data-step-act="del" data-idx="${idx}" style="color: var(--rose);" aria-label="Delete step">✕</button>
               </div>
             </div>
 
-            <div class="segmented" role="group" aria-label="Step type">
-              <button type="button" class="seg-btn timer ${step.type === 'timer' ? 'active' : ''}" data-step-type="timer" data-idx="${idx}">Timer</button>
-              <button type="button" class="seg-btn reps ${step.type === 'reps' ? 'active' : ''}" data-step-type="reps" data-idx="${idx}">Reps</button>
-              <button type="button" class="seg-btn rest ${step.type === 'rest' ? 'active' : ''}" data-step-type="rest" data-idx="${idx}">❤️ Rest</button>
-            </div>
+            <div class="step-body">
+              <div class="segmented" role="group" aria-label="Step type">
+                <button type="button" class="seg-btn timer ${step.type === 'timer' ? 'active' : ''}" data-step-type="timer" data-idx="${idx}">Timer</button>
+                <button type="button" class="seg-btn reps ${step.type === 'reps' ? 'active' : ''}" data-step-type="reps" data-idx="${idx}">Reps</button>
+                <button type="button" class="seg-btn rest ${step.type === 'rest' ? 'active' : ''}" data-step-type="rest" data-idx="${idx}">❤️ Rest</button>
+              </div>
 
-            <div>
-              <label class="field-label">Step Title</label>
-              <input class="text-input" type="text" data-idx="${idx}" data-field="title" value="${escapeHtml(step.title)}" placeholder="${step.type === 'rest' ? 'Rest' : 'e.g. Plank'}" />
-            </div>
+              <div>
+                <label class="field-label">Step Title</label>
+                <input class="text-input" type="text" data-idx="${idx}" data-field="title" value="${escapeHtml(step.title)}" placeholder="${step.type === 'rest' ? 'Rest' : 'e.g. Plank'}" />
+              </div>
 
-            ${metricInputsHtml}
+              ${metricInputsHtml}
 
-            <div>
-              <label class="field-label">Step Notes (optional)</label>
-              <textarea class="notes-input" rows="2" data-idx="${idx}" data-field="notes" placeholder="Optional form cues or reminders...">${escapeHtml(step.notes || '')}</textarea>
-            </div>
+              <div>
+                <label class="field-label">Step Notes (optional)</label>
+                <textarea class="notes-input" rows="2" data-idx="${idx}" data-field="notes" placeholder="Optional form cues or reminders...">${escapeHtml(step.notes || '')}</textarea>
+              </div>
 
-            <div class="step-image-row">
-              <input type="file" accept="image/*" class="hidden" data-file-idx="${idx}" />
-              ${imageHtml}
+              <div class="step-image-row">
+                <input type="file" accept="image/*" class="hidden" data-file-idx="${idx}" />
+                ${imageHtml}
+              </div>
             </div>
           `;
           container.appendChild(card);
@@ -2084,8 +2099,6 @@
       function saveEditor() {
         const title = document.getElementById('input-routine-title').value.trim() || 'Untitled Routine';
         const notes = document.getElementById('input-routine-notes').value.trim();
-        const restOverrideEnabled = document.getElementById('input-routine-rest-override').checked;
-        const restOverrideSeconds = Math.max(5, Math.min(600, parseInt(document.getElementById('input-routine-rest-seconds').value, 10) || 30));
 
         const cleanedSteps = draftSteps.map((s, idx) => normalizeStep({
           ...s,
@@ -2100,8 +2113,8 @@
               ...routines[idx],
               title,
               notes,
-              restOverrideEnabled,
-              restOverrideSeconds,
+              restOverrideEnabled: false,
+              restOverrideSeconds: settings.defaultRestSeconds,
               steps: cleanedSteps
             };
           }
@@ -2110,8 +2123,8 @@
             id: uid(),
             title,
             notes,
-            restOverrideEnabled,
-            restOverrideSeconds,
+            restOverrideEnabled: false,
+            restOverrideSeconds: settings.defaultRestSeconds,
             viewMode: 'full',
             completedCount: 0,
             steps: cleanedSteps
@@ -2357,7 +2370,7 @@
       }
 
       /* =======================================================================
-         10. SETTINGS & BACKUP
+         9. SETTINGS & BACKUP
          ======================================================================= */
       function syncSettingsUI() {
         document.getElementById('setting-ready-enabled').checked = Boolean(settings.readyEnabled);
@@ -2373,6 +2386,7 @@
 
         document.getElementById('setting-sound').checked = Boolean(settings.soundEnabled);
         document.getElementById('setting-vibrate').checked = Boolean(settings.vibrateEnabled);
+        syncEditorRestUI();
       }
 
       function buildBackupJson() {
@@ -2427,7 +2441,7 @@
       }
 
       /* =======================================================================
-         11. EVENT BINDING & INITIALIZATION
+         10. EVENT BINDING & INITIALIZATION
          ======================================================================= */
       function bindEvents() {
         // Home: Floating '+' button & Settings gear
@@ -2485,24 +2499,21 @@
           }
         });
 
-        // Editor header & rest override
+        // Editor header
         document.getElementById('btn-editor-back').addEventListener('click', () => showView('view-home'));
         document.getElementById('btn-editor-save').addEventListener('click', saveEditor);
-        document.getElementById('input-routine-rest-override').addEventListener('change', syncEditorRestUI);
-        document.getElementById('input-routine-rest-seconds').addEventListener('input', syncEditorRestUI);
-        document.getElementById('btn-editor-rest-minus').addEventListener('click', () => {
-          const el = document.getElementById('input-routine-rest-seconds');
-          el.value = String(Math.max(5, (parseInt(el.value, 10) || 30) - 5));
-          syncEditorRestUI();
-        });
-        document.getElementById('btn-editor-rest-plus').addEventListener('click', () => {
-          const el = document.getElementById('input-routine-rest-seconds');
-          el.value = String(Math.min(600, (parseInt(el.value, 10) || 30) + 5));
-          syncEditorRestUI();
-        });
-        document.getElementById('btn-insert-rests').addEventListener('click', insertMissingRestsBetweenSteps);
 
-        // Editor: Add step buttons (auto-adds visible ❤️ Rest card before new Timer/Reps step)
+        // Editor: Compact All / Expand All
+        document.getElementById('btn-collapse-all-steps').addEventListener('click', () => {
+          expandedStepIds.clear();
+          renderEditorSteps();
+        });
+        document.getElementById('btn-expand-all-steps').addEventListener('click', () => {
+          expandedStepIds = new Set(draftSteps.map((s) => s.id));
+          renderEditorSteps();
+        });
+
+        // Editor: Add step buttons (auto-collapses prior steps & expands the new step)
         document.querySelectorAll('[data-add-type]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const type = btn.dataset.addType;
@@ -2520,12 +2531,15 @@
               }, draftSteps.length));
             }
 
-            draftSteps.push(normalizeStep({
+            const newStep = normalizeStep({
               type,
               title: type === 'rest' ? 'Rest' : '',
               duration: type === 'rest' ? (autoRestSec || settings.defaultRestSeconds) : 30,
               reps: 10
-            }, draftSteps.length));
+            }, draftSteps.length);
+
+            draftSteps.push(newStep);
+            expandedStepIds = new Set([newStep.id]);
 
             renderEditorSteps();
             setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 30);
@@ -2551,7 +2565,18 @@
           if (!actBtn) return;
           const idx = Number(actBtn.dataset.idx);
           const act = actBtn.dataset.stepAct;
-          if (act === 'up' && idx > 0) {
+          const step = draftSteps[idx];
+          if (!step) return;
+
+          if (act === 'toggle') {
+            if (expandedStepIds.has(step.id)) {
+              expandedStepIds.delete(step.id);
+            } else {
+              expandedStepIds.clear();
+              expandedStepIds.add(step.id);
+            }
+            renderEditorSteps();
+          } else if (act === 'up' && idx > 0) {
             const tmp = draftSteps[idx - 1];
             draftSteps[idx - 1] = draftSteps[idx];
             draftSteps[idx] = tmp;
@@ -2566,6 +2591,7 @@
               showToast('A routine needs at least 1 step');
               return;
             }
+            expandedStepIds.delete(step.id);
             draftSteps.splice(idx, 1);
             renderEditorSteps();
           } else if (act === 'pick-img') {
@@ -2594,6 +2620,8 @@
           } else {
             draftSteps[idx][field] = e.target.value;
           }
+          const card = e.target.closest('.step-card');
+          if (card) updateCompactSummaryEl(card, draftSteps[idx], idx);
         });
 
         stepsListEl.addEventListener('change', async (e) => {
@@ -2684,6 +2712,7 @@
         document.getElementById('setting-auto-rest').addEventListener('change', (e) => {
           settings.autoRestByDefault = e.target.checked;
           saveSettings();
+          syncEditorRestUI();
         });
         document.getElementById('setting-rest-seconds').addEventListener('input', (e) => {
           settings.defaultRestSeconds = Math.max(5, Math.min(600, parseInt(e.target.value, 10) || 30));

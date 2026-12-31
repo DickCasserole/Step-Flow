@@ -55,7 +55,7 @@
 
     html, body {
       width: 100%;
-      max-width: 100vw;
+      max-width: 100%;
       min-height: 100dvh;
       background: var(--bg-deep);
       color: var(--text);
@@ -63,9 +63,6 @@
       line-height: 1.4;
       overflow-x: hidden;
       overflow-y: auto;
-    }
-
-    body {
       display: block;
     }
 
@@ -91,7 +88,6 @@
        ========================================================================= */
     .app-shell {
       width: 100%;
-      max-width: 100vw;
       min-height: 100dvh;
       margin: 0 auto;
       background: var(--bg);
@@ -120,7 +116,6 @@
       display: flex;
     }
 
-    /* Strict 3-row CSS Grid locked to 100dvh for zero scroll & zero overlap */
     #view-runner.active {
       display: grid;
       grid-template-rows: auto minmax(0, 1fr) auto;
@@ -431,6 +426,13 @@
       gap: 10px;
     }
 
+    .routine-card-controls {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
     .routine-title {
       font-size: 1.05rem;
       font-weight: 800;
@@ -452,7 +454,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 88px;
+      min-width: 82px;
       padding: 5px 10px;
       border-radius: 999px;
       background: rgba(15, 23, 42, 0.68);
@@ -1277,7 +1279,7 @@
     </section>
 
     <!-- ===================================================================
-         VIEW 2: ROUTINE BUILDER / EDITOR (#view-editor)
+         VIEW 2: ROUTINE BUILDER / EDITOR (#view-editor) — NO AUTO-REST CARD
          =================================================================== -->
     <section id="view-editor" class="view">
       <header class="sticky-header">
@@ -1630,6 +1632,15 @@
         }
       }
 
+      function byId(id) {
+        return document.getElementById(id);
+      }
+
+      function onClick(id, handler) {
+        const el = byId(id);
+        if (el) el.addEventListener('click', handler);
+      }
+
       /* =======================================================================
          2. APP STATE
          ======================================================================= */
@@ -1681,7 +1692,7 @@
       }
 
       function syncEditorRestUI() {
-        const hint = document.getElementById('add-step-rest-hint');
+        const hint = byId('add-step-rest-hint');
         if (!hint) return;
         const effRest = getEditorAutoRestSeconds();
         hint.textContent = effRest > 0
@@ -1704,13 +1715,13 @@
 
       function showView(viewId) {
         document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
-        const target = document.getElementById(viewId);
+        const target = byId(viewId);
         if (target) target.classList.add('active');
         window.scrollTo(0, 0);
       }
 
       function showToast(msg) {
-        const el = document.getElementById('toast');
+        const el = byId('toast');
         if (!el) return;
         el.textContent = msg;
         el.classList.add('show');
@@ -1882,31 +1893,39 @@
          5. CONFIRMATION MODAL
          ======================================================================= */
       function openConfirm(title, message, okText, onConfirm) {
-        document.getElementById('confirm-title').textContent = title;
-        document.getElementById('confirm-message').textContent = message;
-        document.getElementById('btn-confirm-ok').textContent = okText || 'Confirm';
+        const titleEl = byId('confirm-title');
+        const msgEl = byId('confirm-message');
+        const okEl = byId('btn-confirm-ok');
+        const modalEl = byId('modal-confirm');
+        if (titleEl) titleEl.textContent = title;
+        if (msgEl) msgEl.textContent = message;
+        if (okEl) okEl.textContent = okText || 'Confirm';
         confirmHandler = onConfirm;
-        document.getElementById('modal-confirm').classList.add('open');
+        if (modalEl) modalEl.classList.add('open');
       }
 
       function closeConfirm() {
         confirmHandler = null;
-        document.getElementById('modal-confirm').classList.remove('open');
+        const modalEl = byId('modal-confirm');
+        if (modalEl) modalEl.classList.remove('open');
       }
 
       /* =======================================================================
          6. HOME VIEW RENDERING
          ======================================================================= */
       function renderHome() {
-        const listEl = document.getElementById('routines-list');
+        const listEl = byId('routines-list');
+        if (!listEl) return;
         listEl.innerHTML = '';
 
         if (!routines.length) {
           return;
         }
 
-        routines.forEach((routine) => {
+        routines.forEach((routine, idx) => {
           const isCompact = routine.viewMode === 'compact';
+          const isFirst = idx === 0;
+          const isLast = idx === routines.length - 1;
           const card = document.createElement('article');
           card.className = 'routine-card';
 
@@ -1926,7 +1945,7 @@
               </div>
             `;
           } else {
-            const itemsHtml = routine.steps.map((s, idx) => {
+            const itemsHtml = routine.steps.map((s, sIdx) => {
               const icon = s.type === 'reps' ? '🔁' : (s.type === 'rest' ? '❤️' : '⏱️');
               const meta = s.type === 'reps' ? `${s.reps} reps` : formatMMSS(s.duration);
               const sNotes = (s.notes || '').trim();
@@ -1934,7 +1953,7 @@
                 <div class="step-full-item">
                   <div class="step-full-row">
                     <div class="step-full-left">
-                      <span class="step-full-num">${idx + 1}.</span>
+                      <span class="step-full-num">${sIdx + 1}.</span>
                       <span class="step-full-name">${icon} ${escapeHtml(s.title || 'Step')}</span>
                     </div>
                     <span class="step-full-meta ${s.type}">${meta}</span>
@@ -1965,9 +1984,13 @@
                 <h3 class="routine-title">${escapeHtml(routine.title)}</h3>
                 ${notesHtml}
               </div>
-              <button type="button" class="card-view-btn" data-act="toggle-view" data-id="${escapeHtml(routine.id)}">
-                ${isCompact ? 'Full ▾' : 'Compact ▴'}
-              </button>
+              <div class="routine-card-controls">
+                <button type="button" class="mini-btn" data-act="move-up" data-id="${escapeHtml(routine.id)}" ${isFirst ? 'disabled' : ''} aria-label="Move routine up">↑</button>
+                <button type="button" class="mini-btn" data-act="move-down" data-id="${escapeHtml(routine.id)}" ${isLast ? 'disabled' : ''} aria-label="Move routine down">↓</button>
+                <button type="button" class="card-view-btn" data-act="toggle-view" data-id="${escapeHtml(routine.id)}">
+                  ${isCompact ? 'Full ▾' : 'Compact ▴'}
+                </button>
+              </div>
             </div>
             ${bodyHtml}
             ${completionHtml}
@@ -1986,9 +2009,12 @@
          ======================================================================= */
       function openEditor(routine) {
         editingRoutineId = routine ? routine.id : null;
-        document.getElementById('editor-heading').textContent = routine ? 'Edit Routine' : 'New Routine';
-        document.getElementById('input-routine-title').value = routine ? routine.title : '';
-        document.getElementById('input-routine-notes').value = routine ? (routine.notes || '') : '';
+        const heading = byId('editor-heading');
+        const titleInput = byId('input-routine-title');
+        const notesInput = byId('input-routine-notes');
+        if (heading) heading.textContent = routine ? 'Edit Routine' : 'New Routine';
+        if (titleInput) titleInput.value = routine ? routine.title : '';
+        if (notesInput) notesInput.value = routine ? (routine.notes || '') : '';
         syncEditorRestUI();
 
         draftSteps = routine
@@ -2018,8 +2044,10 @@
       }
 
       function renderEditorSteps() {
-        const container = document.getElementById('editor-steps-list');
-        document.getElementById('editor-step-count').textContent = String(draftSteps.length);
+        const container = byId('editor-steps-list');
+        const countEl = byId('editor-step-count');
+        if (countEl) countEl.textContent = String(draftSteps.length);
+        if (!container) return;
         container.innerHTML = '';
 
         draftSteps.forEach((step, idx) => {
@@ -2103,8 +2131,10 @@
       }
 
       function saveEditor() {
-        const title = document.getElementById('input-routine-title').value.trim() || 'Untitled Routine';
-        const notes = document.getElementById('input-routine-notes').value.trim();
+        const titleEl = byId('input-routine-title');
+        const notesEl = byId('input-routine-notes');
+        const title = (titleEl && titleEl.value.trim()) || 'Untitled Routine';
+        const notes = notesEl ? notesEl.value.trim() : '';
 
         const cleanedSteps = draftSteps.map((s, idx) => normalizeStep({
           ...s,
@@ -2169,10 +2199,14 @@
       }
 
       function setFooterMode(mode) {
-        document.getElementById('footer-ready').classList.toggle('hidden', mode !== 'ready');
-        document.getElementById('footer-timer').classList.toggle('hidden', mode !== 'timer');
-        document.getElementById('footer-rest').classList.toggle('hidden', mode !== 'rest');
-        document.getElementById('footer-reps').classList.toggle('hidden', mode !== 'reps');
+        const r = byId('footer-ready');
+        const t = byId('footer-timer');
+        const s = byId('footer-rest');
+        const p = byId('footer-reps');
+        if (r) r.classList.toggle('hidden', mode !== 'ready');
+        if (t) t.classList.toggle('hidden', mode !== 'timer');
+        if (s) s.classList.toggle('hidden', mode !== 'rest');
+        if (p) p.classList.toggle('hidden', mode !== 'reps');
       }
 
       function enterGetReady() {
@@ -2181,29 +2215,37 @@
         timeRemaining = Math.max(1, parseInt(settings.readySeconds, 10) || 3);
 
         const first = activeRoutine.steps[0];
-        document.getElementById('runner-routine-name').textContent = activeRoutine.title;
-        document.getElementById('runner-step-counter').textContent = 'Starting soon';
-        const fill = document.getElementById('runner-progress-fill');
-        fill.style.width = '0%';
-        fill.style.background = 'var(--indigo)';
+        if (byId('runner-routine-name')) byId('runner-routine-name').textContent = activeRoutine.title;
+        if (byId('runner-step-counter')) byId('runner-step-counter').textContent = 'Starting soon';
+        const fill = byId('runner-progress-fill');
+        if (fill) {
+          fill.style.width = '0%';
+          fill.style.background = 'var(--indigo)';
+        }
 
-        const badge = document.getElementById('runner-badge');
-        badge.className = 'badge badge-indigo';
-        badge.textContent = '⏳ Get Ready';
+        const badge = byId('runner-badge');
+        if (badge) {
+          badge.className = 'badge badge-indigo';
+          badge.textContent = '⏳ Get Ready';
+        }
 
-        document.getElementById('runner-step-title').textContent = 'Get Ready';
-        document.getElementById('runner-notes-pill').classList.add('hidden');
-        document.getElementById('runner-image-wrap').classList.add('hidden');
-        document.getElementById('runner-time-adjust').classList.add('hidden');
+        if (byId('runner-step-title')) byId('runner-step-title').textContent = 'Get Ready';
+        if (byId('runner-notes-pill')) byId('runner-notes-pill').classList.add('hidden');
+        if (byId('runner-image-wrap')) byId('runner-image-wrap').classList.add('hidden');
+        if (byId('runner-time-adjust')) byId('runner-time-adjust').classList.add('hidden');
 
-        const display = document.getElementById('runner-big-display');
-        display.className = 'runner-big-display ready';
-        display.textContent = String(timeRemaining);
-        document.getElementById('runner-sub-label').textContent = 'Starting in';
+        const display = byId('runner-big-display');
+        if (display) {
+          display.className = 'runner-big-display ready';
+          display.textContent = String(timeRemaining);
+        }
+        if (byId('runner-sub-label')) byId('runner-sub-label').textContent = 'Starting in';
 
-        document.getElementById('runner-up-next-label').textContent = 'First Step';
-        document.getElementById('runner-up-next-name').textContent = first ? first.title : '—';
-        document.getElementById('runner-up-next-meta').textContent = first ? (first.type === 'reps' ? `${first.reps} reps` : formatMMSS(first.duration)) : '';
+        if (byId('runner-up-next-label')) byId('runner-up-next-label').textContent = 'First Step';
+        if (byId('runner-up-next-name')) byId('runner-up-next-name').textContent = first ? first.title : '—';
+        if (byId('runner-up-next-meta')) {
+          byId('runner-up-next-meta').textContent = first ? (first.type === 'reps' ? `${first.reps} reps` : formatMMSS(first.duration)) : '';
+        }
 
         setFooterMode('ready');
         cueTick();
@@ -2215,7 +2257,7 @@
             stopRunnerTimer();
             enterStep(0);
           } else {
-            display.textContent = String(timeRemaining);
+            if (display) display.textContent = String(timeRemaining);
             if (timeRemaining <= 3) cueTick();
           }
         }, 1000);
@@ -2229,75 +2271,92 @@
         const total = activeRoutine.steps.length;
         const next = activeRoutine.steps[index + 1];
 
-        document.getElementById('runner-routine-name').textContent = activeRoutine.title;
-        document.getElementById('runner-step-counter').textContent = `Step ${index + 1} of ${total}`;
+        if (byId('runner-routine-name')) byId('runner-routine-name').textContent = activeRoutine.title;
+        if (byId('runner-step-counter')) byId('runner-step-counter').textContent = `Step ${index + 1} of ${total}`;
 
-        const fill = document.getElementById('runner-progress-fill');
-        fill.style.width = `${((index + 1) / total) * 100}%`;
-        fill.style.background = step.type === 'rest' ? 'var(--sky)' : (step.type === 'reps' ? 'var(--indigo)' : 'var(--emerald)');
-
-        const badge = document.getElementById('runner-badge');
-        if (step.type === 'rest') {
-          badge.className = 'badge badge-sky';
-          badge.textContent = '❤️ Rest';
-        } else if (step.type === 'reps') {
-          badge.className = 'badge badge-indigo';
-          badge.textContent = '🔁 Reps';
-        } else {
-          badge.className = 'badge badge-emerald';
-          badge.textContent = '⏱️ Timer';
+        const fill = byId('runner-progress-fill');
+        if (fill) {
+          fill.style.width = `${((index + 1) / total) * 100}%`;
+          fill.style.background = step.type === 'rest' ? 'var(--sky)' : (step.type === 'reps' ? 'var(--indigo)' : 'var(--emerald)');
         }
 
-        document.getElementById('runner-step-title').textContent = step.title;
+        const badge = byId('runner-badge');
+        if (badge) {
+          if (step.type === 'rest') {
+            badge.className = 'badge badge-sky';
+            badge.textContent = '❤️ Rest';
+          } else if (step.type === 'reps') {
+            badge.className = 'badge badge-indigo';
+            badge.textContent = '🔁 Reps';
+          } else {
+            badge.className = 'badge badge-emerald';
+            badge.textContent = '⏱️ Timer';
+          }
+        }
 
-        const notesPill = document.getElementById('runner-notes-pill');
+        if (byId('runner-step-title')) byId('runner-step-title').textContent = step.title;
+
+        const notesPill = byId('runner-notes-pill');
         const sNotes = (step.notes || '').trim();
-        if (sNotes) {
-          notesPill.textContent = sNotes;
-          notesPill.classList.remove('hidden');
-        } else {
-          notesPill.textContent = '';
-          notesPill.classList.add('hidden');
+        if (notesPill) {
+          if (sNotes) {
+            notesPill.textContent = sNotes;
+            notesPill.classList.remove('hidden');
+          } else {
+            notesPill.textContent = '';
+            notesPill.classList.add('hidden');
+          }
         }
 
-        const imgWrap = document.getElementById('runner-image-wrap');
-        const imgEl = document.getElementById('runner-step-image');
-        if (step.image) {
-          imgEl.src = step.image;
-          imgWrap.classList.remove('hidden');
-        } else {
-          imgEl.src = '';
-          imgWrap.classList.add('hidden');
+        const imgWrap = byId('runner-image-wrap');
+        const imgEl = byId('runner-step-image');
+        if (imgWrap && imgEl) {
+          if (step.image) {
+            imgEl.src = step.image;
+            imgWrap.classList.remove('hidden');
+          } else {
+            imgEl.src = '';
+            imgWrap.classList.add('hidden');
+          }
         }
 
-        document.getElementById('runner-up-next-label').textContent = 'Up Next';
-        document.getElementById('runner-up-next-name').textContent = next ? next.title : 'Finish!';
-        document.getElementById('runner-up-next-meta').textContent = next ? (next.type === 'reps' ? `${next.reps} reps` : formatMMSS(next.duration)) : 'Final step';
+        if (byId('runner-up-next-label')) byId('runner-up-next-label').textContent = 'Up Next';
+        if (byId('runner-up-next-name')) byId('runner-up-next-name').textContent = next ? next.title : 'Finish!';
+        if (byId('runner-up-next-meta')) {
+          byId('runner-up-next-meta').textContent = next ? (next.type === 'reps' ? `${next.reps} reps` : formatMMSS(next.duration)) : 'Final step';
+        }
 
-        document.getElementById('btn-prev-timer').disabled = index === 0;
-        document.getElementById('btn-prev-reps').disabled = index === 0;
+        const prevTimer = byId('btn-prev-timer');
+        const prevReps = byId('btn-prev-reps');
+        if (prevTimer) prevTimer.disabled = index === 0;
+        if (prevReps) prevReps.disabled = index === 0;
 
-        const display = document.getElementById('runner-big-display');
-        const subLabel = document.getElementById('runner-sub-label');
-        const adjustRow = document.getElementById('runner-time-adjust');
+        const display = byId('runner-big-display');
+        const subLabel = byId('runner-sub-label');
+        const adjustRow = byId('runner-time-adjust');
 
         if (step.type === 'reps') {
-          display.className = 'runner-big-display reps';
-          display.textContent = String(step.reps);
-          subLabel.textContent = 'Target Reps';
-          adjustRow.classList.add('hidden');
+          if (display) {
+            display.className = 'runner-big-display reps';
+            display.textContent = String(step.reps);
+          }
+          if (subLabel) subLabel.textContent = 'Target Reps';
+          if (adjustRow) adjustRow.classList.add('hidden');
           setFooterMode('reps');
           cueStepTransition();
         } else {
           const isRest = step.type === 'rest';
           timeRemaining = Math.max(1, parseInt(step.duration, 10) || 30);
-          display.className = isRest ? 'runner-big-display rest' : 'runner-big-display timer';
-          display.textContent = formatMMSS(timeRemaining);
-          subLabel.textContent = isRest ? 'Recover' : 'Running';
-          adjustRow.classList.remove('hidden');
+          if (display) {
+            display.className = isRest ? 'runner-big-display rest' : 'runner-big-display timer';
+            display.textContent = formatMMSS(timeRemaining);
+          }
+          if (subLabel) subLabel.textContent = isRest ? 'Recover' : 'Running';
+          if (adjustRow) adjustRow.classList.remove('hidden');
           document.querySelectorAll('.time-adj-btn').forEach((b) => b.classList.toggle('rest-mode', isRest));
           setFooterMode(isRest ? 'rest' : 'timer');
-          document.getElementById(isRest ? 'btn-rest-toggle' : 'btn-timer-toggle').textContent = 'Pause';
+          const toggleBtn = byId(isRest ? 'btn-rest-toggle' : 'btn-timer-toggle');
+          if (toggleBtn) toggleBtn.textContent = 'Pause';
           if (isRest) cueRestStart();
           else cueStepTransition();
           startCountdownLoop();
@@ -2309,13 +2368,14 @@
         timerRunning = true;
         timerHandle = setInterval(() => {
           timeRemaining -= 1;
+          const display = byId('runner-big-display');
           if (timeRemaining <= 0) {
             timeRemaining = 0;
             stopRunnerTimer();
-            document.getElementById('runner-big-display').textContent = '00:00';
+            if (display) display.textContent = '00:00';
             advanceRunner();
           } else {
-            document.getElementById('runner-big-display').textContent = formatMMSS(timeRemaining);
+            if (display) display.textContent = formatMMSS(timeRemaining);
             if (timeRemaining <= 3) cueTick();
           }
         }, 1000);
@@ -2324,14 +2384,15 @@
       function toggleRunnerPause() {
         if (runnerPhase !== 'step') return;
         const isRest = activeRoutine.steps[currentStepIndex].type === 'rest';
-        const btn = document.getElementById(isRest ? 'btn-rest-toggle' : 'btn-timer-toggle');
+        const btn = byId(isRest ? 'btn-rest-toggle' : 'btn-timer-toggle');
+        const subLabel = byId('runner-sub-label');
         if (timerRunning) {
           stopRunnerTimer();
-          btn.textContent = 'Resume';
-          document.getElementById('runner-sub-label').textContent = 'Paused';
+          if (btn) btn.textContent = 'Resume';
+          if (subLabel) subLabel.textContent = 'Paused';
         } else {
-          btn.textContent = 'Pause';
-          document.getElementById('runner-sub-label').textContent = isRest ? 'Recover' : 'Running';
+          if (btn) btn.textContent = 'Pause';
+          if (subLabel) subLabel.textContent = isRest ? 'Recover' : 'Running';
           startCountdownLoop();
         }
       }
@@ -2339,7 +2400,8 @@
       function adjustTimer(delta) {
         if (runnerPhase !== 'step') return;
         timeRemaining = Math.max(1, timeRemaining + delta);
-        document.getElementById('runner-big-display').textContent = formatMMSS(timeRemaining);
+        const display = byId('runner-big-display');
+        if (display) display.textContent = formatMMSS(timeRemaining);
         buzz(20);
       }
 
@@ -2367,10 +2429,10 @@
 
         const elapsed = Math.round((Date.now() - runStartTime) / 1000);
         const count = activeRoutine.completedCount;
-        document.getElementById('complete-routine-name').textContent = activeRoutine.title;
-        document.getElementById('complete-count-badge').textContent = `✓ Completed ${count} time${count === 1 ? '' : 's'}`;
-        document.getElementById('complete-elapsed').textContent = formatMMSS(elapsed);
-        document.getElementById('complete-steps').textContent = String(activeRoutine.steps.length);
+        if (byId('complete-routine-name')) byId('complete-routine-name').textContent = activeRoutine.title;
+        if (byId('complete-count-badge')) byId('complete-count-badge').textContent = `✓ Completed ${count} time${count === 1 ? '' : 's'}`;
+        if (byId('complete-elapsed')) byId('complete-elapsed').textContent = formatMMSS(elapsed);
+        if (byId('complete-steps')) byId('complete-steps').textContent = String(activeRoutine.steps.length);
         cueComplete();
         showView('view-complete');
       }
@@ -2379,19 +2441,25 @@
          9. SETTINGS & BACKUP
          ======================================================================= */
       function syncSettingsUI() {
-        document.getElementById('setting-ready-enabled').checked = Boolean(settings.readyEnabled);
+        const readyEl = byId('setting-ready-enabled');
+        const autoRestEl = byId('setting-auto-rest');
+        const restSecEl = byId('setting-rest-seconds');
+        const soundEl = byId('setting-sound');
+        const vibEl = byId('setting-vibrate');
+
+        if (readyEl) readyEl.checked = Boolean(settings.readyEnabled);
         document.querySelectorAll('.ready-preset').forEach((btn) => {
           btn.classList.toggle('active', Number(btn.dataset.readySec) === Number(settings.readySeconds));
         });
 
-        document.getElementById('setting-auto-rest').checked = Boolean(settings.autoRestByDefault);
-        document.getElementById('setting-rest-seconds').value = String(settings.defaultRestSeconds);
+        if (autoRestEl) autoRestEl.checked = Boolean(settings.autoRestByDefault);
+        if (restSecEl) restSecEl.value = String(settings.defaultRestSeconds);
         document.querySelectorAll('.rest-preset').forEach((btn) => {
           btn.classList.toggle('active', Number(btn.dataset.restSec) === Number(settings.defaultRestSeconds));
         });
 
-        document.getElementById('setting-sound').checked = Boolean(settings.soundEnabled);
-        document.getElementById('setting-vibrate').checked = Boolean(settings.vibrateEnabled);
+        if (soundEl) soundEl.checked = Boolean(settings.soundEnabled);
+        if (vibEl) vibEl.checked = Boolean(settings.vibrateEnabled);
         syncEditorRestUI();
       }
 
@@ -2450,8 +2518,9 @@
          10. EVENT BINDING & INITIALIZATION
          ======================================================================= */
       function bindEvents() {
-        document.getElementById('btn-new-routine').addEventListener('click', () => openEditor(null));
-        document.getElementById('btn-open-settings').addEventListener('click', () => {
+        onClick('btn-new-routine', () => openEditor(null));
+
+        onClick('btn-open-settings', () => {
           syncSettingsUI();
           document.querySelectorAll('#view-settings .accordion-card').forEach((card) => {
             card.classList.remove('open');
@@ -2461,56 +2530,72 @@
           showView('view-settings');
         });
 
-        document.getElementById('routines-list').addEventListener('click', (e) => {
-          const btn = e.target.closest('button[data-act]');
-          if (!btn) return;
-          const routine = routines.find((r) => r.id === btn.dataset.id);
-          if (!routine) return;
-          const act = btn.dataset.act;
+        const routinesListEl = byId('routines-list');
+        if (routinesListEl) {
+          routinesListEl.addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-act]');
+            if (!btn) return;
+            const idx = routines.findIndex((r) => r.id === btn.dataset.id);
+            if (idx === -1) return;
+            const routine = routines[idx];
+            const act = btn.dataset.act;
 
-          if (act === 'toggle-view') {
-            routine.viewMode = routine.viewMode === 'compact' ? 'full' : 'compact';
-            saveRoutines();
-            renderHome();
-          } else if (act === 'start') {
-            startRunner(routine);
-          } else if (act === 'edit') {
-            openEditor(routine);
-          } else if (act === 'reset-count') {
-            openConfirm(
-              'Reset completion count?',
-              `Reset "${routine.title}" back to 0 completed times?`,
-              'Yes, Reset',
-              () => {
-                routine.completedCount = 0;
-                saveRoutines();
-                renderHome();
-                showToast('Count reset to 0');
-              }
-            );
-          } else if (act === 'delete') {
-            openConfirm(
-              'Delete routine?',
-              `Permanently delete "${routine.title}"?`,
-              'Delete',
-              () => {
-                routines = routines.filter((r) => r.id !== routine.id);
-                saveRoutines();
-                renderHome();
-                showToast('Routine deleted');
-              }
-            );
-          }
-        });
+            if (act === 'move-up' && idx > 0) {
+              [routines[idx - 1], routines[idx]] = [routines[idx], routines[idx - 1]];
+              saveRoutines();
+              renderHome();
+              return;
+            }
+            if (act === 'move-down' && idx < routines.length - 1) {
+              [routines[idx], routines[idx + 1]] = [routines[idx + 1], routines[idx]];
+              saveRoutines();
+              renderHome();
+              return;
+            }
+            if (act === 'toggle-view') {
+              routine.viewMode = routine.viewMode === 'compact' ? 'full' : 'compact';
+              saveRoutines();
+              renderHome();
+            } else if (act === 'start') {
+              startRunner(routine);
+            } else if (act === 'edit') {
+              openEditor(routine);
+            } else if (act === 'reset-count') {
+              openConfirm(
+                'Reset completion count?',
+                `Reset "${routine.title}" back to 0 completed times?`,
+                'Yes, Reset',
+                () => {
+                  routine.completedCount = 0;
+                  saveRoutines();
+                  renderHome();
+                  showToast('Count reset to 0');
+                }
+              );
+            } else if (act === 'delete') {
+              openConfirm(
+                'Delete routine?',
+                `Permanently delete "${routine.title}"?`,
+                'Delete',
+                () => {
+                  routines = routines.filter((r) => r.id !== routine.id);
+                  saveRoutines();
+                  renderHome();
+                  showToast('Routine deleted');
+                }
+              );
+            }
+          });
+        }
 
-        document.getElementById('btn-editor-back').addEventListener('click', () => showView('view-home'));
-        document.getElementById('btn-editor-save').addEventListener('click', saveEditor);
+        onClick('btn-editor-back', () => showView('view-home'));
+        onClick('btn-editor-save', saveEditor);
 
-        document.getElementById('btn-collapse-all-steps').addEventListener('click', () => {
+        onClick('btn-collapse-all-steps', () => {
           expandedStepIds.clear();
           renderEditorSteps();
         });
-        document.getElementById('btn-expand-all-steps').addEventListener('click', () => {
+        onClick('btn-expand-all-steps', () => {
           expandedStepIds = new Set(draftSteps.map((s) => s.id));
           renderEditorSteps();
         });
@@ -2547,139 +2632,142 @@
           });
         });
 
-        const stepsListEl = document.getElementById('editor-steps-list');
-        stepsListEl.addEventListener('click', (e) => {
-          const typeBtn = e.target.closest('button[data-step-type]');
-          if (typeBtn) {
-            const idx = Number(typeBtn.dataset.idx);
-            const nextType = typeBtn.dataset.stepType;
-            if (draftSteps[idx] && draftSteps[idx].type !== nextType) {
-              draftSteps[idx].type = nextType;
-              if (nextType === 'rest' && !draftSteps[idx].title) draftSteps[idx].title = 'Rest';
-              renderEditorSteps();
-            }
-            return;
-          }
-
-          const actBtn = e.target.closest('button[data-step-act]');
-          if (!actBtn) return;
-          const idx = Number(actBtn.dataset.idx);
-          const act = actBtn.dataset.stepAct;
-          const step = draftSteps[idx];
-          if (!step) return;
-
-          if (act === 'toggle') {
-            if (expandedStepIds.has(step.id)) {
-              expandedStepIds.delete(step.id);
-            } else {
-              expandedStepIds.clear();
-              expandedStepIds.add(step.id);
-            }
-            renderEditorSteps();
-          } else if (act === 'up' && idx > 0) {
-            const tmp = draftSteps[idx - 1];
-            draftSteps[idx - 1] = draftSteps[idx];
-            draftSteps[idx] = tmp;
-            renderEditorSteps();
-          } else if (act === 'down' && idx < draftSteps.length - 1) {
-            const tmp = draftSteps[idx + 1];
-            draftSteps[idx + 1] = draftSteps[idx];
-            draftSteps[idx] = tmp;
-            renderEditorSteps();
-          } else if (act === 'del') {
-            if (draftSteps.length <= 1) {
-              showToast('A routine needs at least 1 step');
+        const stepsListEl = byId('editor-steps-list');
+        if (stepsListEl) {
+          stepsListEl.addEventListener('click', (e) => {
+            const typeBtn = e.target.closest('button[data-step-type]');
+            if (typeBtn) {
+              const idx = Number(typeBtn.dataset.idx);
+              const nextType = typeBtn.dataset.stepType;
+              if (draftSteps[idx] && draftSteps[idx].type !== nextType) {
+                draftSteps[idx].type = nextType;
+                if (nextType === 'rest' && !draftSteps[idx].title) draftSteps[idx].title = 'Rest';
+                renderEditorSteps();
+              }
               return;
             }
-            expandedStepIds.delete(step.id);
-            draftSteps.splice(idx, 1);
-            renderEditorSteps();
-          } else if (act === 'pick-img') {
-            const fileInp = stepsListEl.querySelector(`input[data-file-idx="${idx}"]`);
-            if (fileInp) fileInp.click();
-          } else if (act === 'rm-img') {
-            draftSteps[idx].image = null;
-            renderEditorSteps();
-            showToast('Image removed');
-          }
-        });
 
-        stepsListEl.addEventListener('input', (e) => {
-          const field = e.target.dataset && e.target.dataset.field;
-          if (!field) return;
-          const idx = Number(e.target.dataset.idx);
-          if (!draftSteps[idx]) return;
-          if (field === 'durMin' || field === 'durSec') {
-            const minEl = stepsListEl.querySelector(`input[data-idx="${idx}"][data-field="durMin"]`);
-            const secEl = stepsListEl.querySelector(`input[data-idx="${idx}"][data-field="durSec"]`);
-            const mins = Math.max(0, parseInt(minEl ? minEl.value : '0', 10) || 0);
-            const secs = Math.max(0, parseInt(secEl ? secEl.value : '0', 10) || 0);
-            draftSteps[idx].duration = (mins * 60) + secs;
-          } else if (field === 'reps') {
-            draftSteps[idx].reps = Math.max(1, parseInt(e.target.value, 10) || 1);
-          } else {
-            draftSteps[idx][field] = e.target.value;
-          }
-          const card = e.target.closest('.step-card');
-          if (card) updateCompactSummaryEl(card, draftSteps[idx], idx);
-        });
+            const actBtn = e.target.closest('button[data-step-act]');
+            if (!actBtn) return;
+            const idx = Number(actBtn.dataset.idx);
+            const act = actBtn.dataset.stepAct;
+            const step = draftSteps[idx];
+            if (!step) return;
 
-        stepsListEl.addEventListener('change', async (e) => {
-          if (!e.target.matches('input[data-file-idx]')) return;
-          const idx = Number(e.target.dataset.fileIdx);
-          const file = e.target.files && e.target.files[0];
-          if (!file || !draftSteps[idx]) return;
-          try {
-            draftSteps[idx].image = await compressImage(file, 480, 0.72);
-            renderEditorSteps();
-            showToast('Image attached');
-          } catch (err) {
-            showToast('Could not load image');
-          }
-          e.target.value = '';
-        });
+            if (act === 'toggle') {
+              if (expandedStepIds.has(step.id)) {
+                expandedStepIds.delete(step.id);
+              } else {
+                expandedStepIds.clear();
+                expandedStepIds.add(step.id);
+              }
+              renderEditorSteps();
+            } else if (act === 'up' && idx > 0) {
+              [draftSteps[idx - 1], draftSteps[idx]] = [draftSteps[idx], draftSteps[idx - 1]];
+              renderEditorSteps();
+            } else if (act === 'down' && idx < draftSteps.length - 1) {
+              [draftSteps[idx], draftSteps[idx + 1]] = [draftSteps[idx + 1], draftSteps[idx]];
+              renderEditorSteps();
+            } else if (act === 'del') {
+              if (draftSteps.length <= 1) {
+                showToast('A routine needs at least 1 step');
+                return;
+              }
+              expandedStepIds.delete(step.id);
+              draftSteps.splice(idx, 1);
+              renderEditorSteps();
+            } else if (act === 'pick-img') {
+              const fileInp = stepsListEl.querySelector(`input[data-file-idx="${idx}"]`);
+              if (fileInp) fileInp.click();
+            } else if (act === 'rm-img') {
+              draftSteps[idx].image = null;
+              renderEditorSteps();
+              showToast('Image removed');
+            }
+          });
 
-        document.getElementById('btn-runner-exit').addEventListener('click', () => {
+          stepsListEl.addEventListener('input', (e) => {
+            const field = e.target.dataset && e.target.dataset.field;
+            if (!field) return;
+            const idx = Number(e.target.dataset.idx);
+            if (!draftSteps[idx]) return;
+            if (field === 'durMin' || field === 'durSec') {
+              const minEl = stepsListEl.querySelector(`input[data-idx="${idx}"][data-field="durMin"]`);
+              const secEl = stepsListEl.querySelector(`input[data-idx="${idx}"][data-field="durSec"]`);
+              const mins = Math.max(0, parseInt(minEl ? minEl.value : '0', 10) || 0);
+              const secs = Math.max(0, parseInt(secEl ? secEl.value : '0', 10) || 0);
+              draftSteps[idx].duration = (mins * 60) + secs;
+            } else if (field === 'reps') {
+              draftSteps[idx].reps = Math.max(1, parseInt(e.target.value, 10) || 1);
+            } else {
+              draftSteps[idx][field] = e.target.value;
+            }
+            const card = e.target.closest('.step-card');
+            if (card) updateCompactSummaryEl(card, draftSteps[idx], idx);
+          });
+
+          stepsListEl.addEventListener('change', async (e) => {
+            if (!e.target.matches('input[data-file-idx]')) return;
+            const idx = Number(e.target.dataset.fileIdx);
+            const file = e.target.files && e.target.files[0];
+            if (!file || !draftSteps[idx]) return;
+            try {
+              draftSteps[idx].image = await compressImage(file, 480, 0.72);
+              renderEditorSteps();
+              showToast('Image attached');
+            } catch (err) {
+              showToast('Could not load image');
+            }
+            e.target.value = '';
+          });
+        }
+
+        onClick('btn-runner-exit', () => {
           stopRunnerTimer();
           showView('view-home');
         });
-        document.getElementById('btn-ready-skip').addEventListener('click', advanceRunner);
-        document.getElementById('btn-timer-toggle').addEventListener('click', toggleRunnerPause);
-        document.getElementById('btn-rest-toggle').addEventListener('click', toggleRunnerPause);
-        document.getElementById('btn-next-timer').addEventListener('click', advanceRunner);
-        document.getElementById('btn-rest-skip').addEventListener('click', advanceRunner);
-        document.getElementById('btn-reps-done').addEventListener('click', advanceRunner);
-        document.getElementById('btn-prev-timer').addEventListener('click', () => {
+        onClick('btn-ready-skip', advanceRunner);
+        onClick('btn-timer-toggle', toggleRunnerPause);
+        onClick('btn-rest-toggle', toggleRunnerPause);
+        onClick('btn-next-timer', advanceRunner);
+        onClick('btn-rest-skip', advanceRunner);
+        onClick('btn-reps-done', advanceRunner);
+        onClick('btn-prev-timer', () => {
           if (currentStepIndex > 0) enterStep(currentStepIndex - 1);
         });
-        document.getElementById('btn-prev-reps').addEventListener('click', () => {
+        onClick('btn-prev-reps', () => {
           if (currentStepIndex > 0) enterStep(currentStepIndex - 1);
         });
         document.querySelectorAll('.time-adj-btn').forEach((btn) => {
           btn.addEventListener('click', () => adjustTimer(parseInt(btn.dataset.adjust, 10) || 0));
         });
 
-        document.getElementById('btn-complete-again').addEventListener('click', () => {
+        onClick('btn-complete-again', () => {
           if (activeRoutine) startRunner(activeRoutine);
           else showView('view-home');
         });
-        document.getElementById('btn-complete-home').addEventListener('click', () => showView('view-home'));
+        onClick('btn-complete-home', () => showView('view-home'));
 
-        document.getElementById('runner-image-wrap').addEventListener('click', () => {
-          const src = document.getElementById('runner-step-image').src;
-          if (!src) return;
-          document.getElementById('lightbox-img').src = src;
-          document.getElementById('lightbox-caption').textContent = document.getElementById('runner-step-title').textContent;
-          document.getElementById('modal-lightbox').classList.add('open');
+        onClick('runner-image-wrap', () => {
+          const imgEl = byId('runner-step-image');
+          const titleEl = byId('runner-step-title');
+          const lightImg = byId('lightbox-img');
+          const lightCap = byId('lightbox-caption');
+          const lightModal = byId('modal-lightbox');
+          if (!imgEl || !imgEl.src) return;
+          if (lightImg) lightImg.src = imgEl.src;
+          if (lightCap) lightCap.textContent = titleEl ? titleEl.textContent : '';
+          if (lightModal) lightModal.classList.add('open');
         });
-        document.getElementById('btn-close-lightbox').addEventListener('click', () => {
-          document.getElementById('modal-lightbox').classList.remove('open');
+        onClick('btn-close-lightbox', () => {
+          const lightModal = byId('modal-lightbox');
+          if (lightModal) lightModal.classList.remove('open');
         });
-        document.getElementById('modal-lightbox').addEventListener('click', (e) => {
-          if (e.target.id === 'modal-lightbox') document.getElementById('modal-lightbox').classList.remove('open');
+        onClick('modal-lightbox', (e) => {
+          if (e.target.id === 'modal-lightbox') e.currentTarget.classList.remove('open');
         });
 
-        document.getElementById('btn-settings-back').addEventListener('click', () => {
+        onClick('btn-settings-back', () => {
           renderHome();
           showView('view-home');
         });
@@ -2692,10 +2780,13 @@
           });
         });
 
-        document.getElementById('setting-ready-enabled').addEventListener('change', (e) => {
-          settings.readyEnabled = e.target.checked;
-          saveSettings();
-        });
+        const readyEl = byId('setting-ready-enabled');
+        if (readyEl) {
+          readyEl.addEventListener('change', (e) => {
+            settings.readyEnabled = e.target.checked;
+            saveSettings();
+          });
+        }
         document.querySelectorAll('.ready-preset').forEach((btn) => {
           btn.addEventListener('click', () => {
             settings.readySeconds = Number(btn.dataset.readySec) || 3;
@@ -2704,22 +2795,28 @@
           });
         });
 
-        document.getElementById('setting-auto-rest').addEventListener('change', (e) => {
-          settings.autoRestByDefault = e.target.checked;
-          saveSettings();
-          syncEditorRestUI();
-        });
-        document.getElementById('setting-rest-seconds').addEventListener('input', (e) => {
-          settings.defaultRestSeconds = Math.max(5, Math.min(600, parseInt(e.target.value, 10) || 30));
-          saveSettings();
-          syncSettingsUI();
-        });
-        document.getElementById('btn-setting-rest-minus').addEventListener('click', () => {
+        const autoRestEl = byId('setting-auto-rest');
+        if (autoRestEl) {
+          autoRestEl.addEventListener('change', (e) => {
+            settings.autoRestByDefault = e.target.checked;
+            saveSettings();
+            syncEditorRestUI();
+          });
+        }
+        const restSecEl = byId('setting-rest-seconds');
+        if (restSecEl) {
+          restSecEl.addEventListener('input', (e) => {
+            settings.defaultRestSeconds = Math.max(5, Math.min(600, parseInt(e.target.value, 10) || 30));
+            saveSettings();
+            syncSettingsUI();
+          });
+        }
+        onClick('btn-setting-rest-minus', () => {
           settings.defaultRestSeconds = Math.max(5, settings.defaultRestSeconds - 5);
           saveSettings();
           syncSettingsUI();
         });
-        document.getElementById('btn-setting-rest-plus').addEventListener('click', () => {
+        onClick('btn-setting-rest-plus', () => {
           settings.defaultRestSeconds = Math.min(600, settings.defaultRestSeconds + 5);
           saveSettings();
           syncSettingsUI();
@@ -2732,21 +2829,27 @@
           });
         });
 
-        document.getElementById('setting-sound').addEventListener('change', (e) => {
-          settings.soundEnabled = e.target.checked;
-          saveSettings();
-        });
-        document.getElementById('setting-vibrate').addEventListener('change', (e) => {
-          settings.vibrateEnabled = e.target.checked;
-          saveSettings();
-        });
-        document.getElementById('btn-test-sound').addEventListener('click', () => {
+        const soundEl = byId('setting-sound');
+        if (soundEl) {
+          soundEl.addEventListener('change', (e) => {
+            settings.soundEnabled = e.target.checked;
+            saveSettings();
+          });
+        }
+        const vibEl = byId('setting-vibrate');
+        if (vibEl) {
+          vibEl.addEventListener('change', (e) => {
+            settings.vibrateEnabled = e.target.checked;
+            saveSettings();
+          });
+        }
+        onClick('btn-test-sound', () => {
           ensureAudioContext();
           cueStepTransition();
           showToast('Playing test chime');
         });
 
-        document.getElementById('btn-reset-all-counts').addEventListener('click', () => {
+        onClick('btn-reset-all-counts', () => {
           openConfirm(
             'Reset all completion counts?',
             'This will set the completion tick counter to 0 for every routine.',
@@ -2762,15 +2865,18 @@
 
         const setImportMode = (mode) => {
           importMode = mode === 'replace' ? 'replace' : 'merge';
-          document.getElementById('btn-import-mode-merge').classList.toggle('active', importMode === 'merge');
-          document.getElementById('btn-import-mode-replace').classList.toggle('active', importMode === 'replace');
+          const mergeBtn = byId('btn-import-mode-merge');
+          const replaceBtn = byId('btn-import-mode-replace');
+          if (mergeBtn) mergeBtn.classList.toggle('active', importMode === 'merge');
+          if (replaceBtn) replaceBtn.classList.toggle('active', importMode === 'replace');
         };
-        document.getElementById('btn-import-mode-merge').addEventListener('click', () => setImportMode('merge'));
-        document.getElementById('btn-import-mode-replace').addEventListener('click', () => setImportMode('replace'));
+        onClick('btn-import-mode-merge', () => setImportMode('merge'));
+        onClick('btn-import-mode-replace', () => setImportMode('replace'));
 
-        document.getElementById('btn-export-json').addEventListener('click', () => {
+        onClick('btn-export-json', () => {
           const jsonStr = buildBackupJson();
-          document.getElementById('textarea-backup-json').value = jsonStr;
+          const ta = byId('textarea-backup-json');
+          if (ta) ta.value = jsonStr;
           try {
             const blob = new Blob([jsonStr], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
@@ -2787,21 +2893,26 @@
           }
         });
 
-        document.getElementById('btn-import-json').addEventListener('click', () => {
-          document.getElementById('input-import-file').click();
+        onClick('btn-import-json', () => {
+          const inp = byId('input-import-file');
+          if (inp) inp.click();
         });
-        document.getElementById('input-import-file').addEventListener('change', (e) => {
-          const file = e.target.files && e.target.files[0];
-          if (!file) return;
-          const reader = new FileReader();
-          reader.onload = () => importBackupJson(String(reader.result || ''));
-          reader.onerror = () => showToast('Could not read file');
-          reader.readAsText(file);
-          e.target.value = '';
-        });
+        const importFileEl = byId('input-import-file');
+        if (importFileEl) {
+          importFileEl.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => importBackupJson(String(reader.result || ''));
+            reader.onerror = () => showToast('Could not read file');
+            reader.readAsText(file);
+            e.target.value = '';
+          });
+        }
 
-        document.getElementById('btn-copy-backup').addEventListener('click', () => {
-          const ta = document.getElementById('textarea-backup-json');
+        onClick('btn-copy-backup', () => {
+          const ta = byId('textarea-backup-json');
+          if (!ta) return;
           ta.value = buildBackupJson();
           ta.focus();
           ta.select();
@@ -2813,15 +2924,16 @@
           }
         });
 
-        document.getElementById('btn-import-pasted').addEventListener('click', () => {
-          importBackupJson(document.getElementById('textarea-backup-json').value);
+        onClick('btn-import-pasted', () => {
+          const ta = byId('textarea-backup-json');
+          importBackupJson(ta ? ta.value : '');
         });
 
-        document.getElementById('btn-confirm-cancel').addEventListener('click', closeConfirm);
-        document.getElementById('modal-confirm').addEventListener('click', (e) => {
+        onClick('btn-confirm-cancel', closeConfirm);
+        onClick('modal-confirm', (e) => {
           if (e.target.id === 'modal-confirm') closeConfirm();
         });
-        document.getElementById('btn-confirm-ok').addEventListener('click', () => {
+        onClick('btn-confirm-ok', () => {
           const fn = confirmHandler;
           closeConfirm();
           if (typeof fn === 'function') fn();

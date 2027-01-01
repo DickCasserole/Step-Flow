@@ -569,7 +569,7 @@
 
     .routine-actions {
       display: grid;
-      grid-template-columns: 1fr auto auto;
+      grid-template-columns: 1fr auto;
       gap: 8px;
       align-items: center;
     }
@@ -1408,7 +1408,7 @@
         <div class="add-step-bar">
           <button type="button" class="btn btn-secondary btn-sm" data-add-type="timer">+ Timer</button>
           <button type="button" class="btn btn-secondary btn-sm" data-add-type="reps">+ Reps</button>
-          <button type="button" class="btn btn-secondary btn-sm" data-add-type="rest">+ Rest</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-add-type="rest">+ 🥤 Rest</button>
         </div>
       </main>
     </section>
@@ -2048,10 +2048,10 @@
             `;
           } else {
             const itemsHtml = routine.steps.map((s, sIdx) => {
-              const icon = s.type === 'reps' ? '🔁' : (s.type === 'rest' ? 'Rest' : '⏱️');
+              const icon = s.type === 'reps' ? '🔁' : (s.type === 'rest' ? '🥤' : '⏱️');
               const meta = s.type === 'reps' ? `${s.reps} reps` : formatMMSS(s.duration);
               const sNotes = (s.notes || '').trim();
-              const prefix = s.type === 'rest' ? '' : `${icon} `;
+              const prefix = `${icon} `;
               return `
                 <div class="step-full-item">
                   <div class="step-full-row">
@@ -2088,6 +2088,26 @@
             ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>`
             : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"></polyline></svg>`;
 
+          const fullModeTopActionsHtml = isCompact
+            ? ''
+            : `
+                <button type="button" class="mini-btn" data-act="duplicate" data-id="${escapeHtml(routine.id)}" aria-label="Duplicate routine" title="Duplicate">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                </button>
+                <button type="button" class="mini-btn" data-act="delete" data-id="${escapeHtml(routine.id)}" style="color: var(--rose);" aria-label="Delete routine" title="Delete">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                    <path d="M10 11v6"></path>
+                    <path d="M14 11v6"></path>
+                    <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                  </svg>
+                </button>
+              `;
+
           card.innerHTML = `
             <div class="routine-card-top">
               <div style="min-width: 0; flex: 1;">
@@ -2095,6 +2115,7 @@
                 ${notesHtml}
               </div>
               <div class="routine-card-controls">
+                ${fullModeTopActionsHtml}
                 <button type="button" class="mini-btn" data-act="move-up" data-id="${escapeHtml(routine.id)}" ${isFirst ? 'disabled' : ''} aria-label="Move routine up">↑</button>
                 <button type="button" class="mini-btn" data-act="move-down" data-id="${escapeHtml(routine.id)}" ${isLast ? 'disabled' : ''} aria-label="Move routine down">↓</button>
                 <button type="button" class="card-view-btn" data-act="toggle-view" data-id="${escapeHtml(routine.id)}" aria-label="${isCompact ? 'Expand routine' : 'Collapse routine'}" title="${isCompact ? 'Expand routine' : 'Collapse routine'}">
@@ -2107,7 +2128,6 @@
             <div class="routine-actions">
               <button type="button" class="btn btn-emerald" data-act="start" data-id="${escapeHtml(routine.id)}">▶ Start</button>
               <button type="button" class="btn btn-secondary" data-act="edit" data-id="${escapeHtml(routine.id)}">Edit</button>
-              <button type="button" class="icon-btn" data-act="delete" data-id="${escapeHtml(routine.id)}" style="color: var(--rose);" aria-label="Delete routine">🗑</button>
             </div>
           `;
           listEl.appendChild(card);
@@ -2184,10 +2204,10 @@
       function updateCompactSummaryEl(card, step, idx) {
         const titleEl = card.querySelector('.step-compact-title');
         const metaEl = card.querySelector('.step-compact-meta');
-        const icon = step.type === 'reps' ? '🔁' : (step.type === 'rest' ? '' : '⏱️');
+        const icon = step.type === 'reps' ? '🔁' : (step.type === 'rest' ? '🥤' : '⏱️');
         const label = (step.title || '').trim() || (step.type === 'rest' ? 'Rest' : `Step ${idx + 1}`);
         const meta = step.type === 'reps' ? `${step.reps} reps` : formatMMSS(step.duration);
-        if (titleEl) titleEl.textContent = icon ? `#${idx + 1} ${icon} ${label}` : `#${idx + 1} ${label}`;
+        if (titleEl) titleEl.textContent = `#${idx + 1} ${icon} ${label}`;
         if (metaEl) {
           metaEl.textContent = meta;
           metaEl.className = `step-compact-meta ${step.type}`;
@@ -2205,7 +2225,7 @@
           const card = document.createElement('div');
           card.className = `step-card type-${step.type}${isExpanded ? '' : ' compact'}`;
 
-          const icon = step.type === 'reps' ? '🔁' : (step.type === 'rest' ? '' : '⏱️');
+          const icon = step.type === 'reps' ? '🔁' : (step.type === 'rest' ? '🥤' : '⏱️');
           const label = (step.title || '').trim() || (step.type === 'rest' ? 'Rest' : `Step ${idx + 1}`);
           const meta = step.type === 'reps' ? `${step.reps} reps` : formatMMSS(step.duration);
 
@@ -2238,7 +2258,7 @@
           card.innerHTML = `
             <div class="step-card-top">
               <div class="step-compact-summary">
-                <span class="step-compact-title">${icon ? `#${idx + 1} ${icon} ${escapeHtml(label)}` : `#${idx + 1} ${escapeHtml(label)}`}</span>
+                <span class="step-compact-title">#${idx + 1} ${icon} ${escapeHtml(label)}</span>
                 <span class="step-compact-meta ${step.type}">${meta}</span>
               </div>
               <div class="step-card-actions">
@@ -2253,7 +2273,7 @@
               <div class="segmented" role="group" aria-label="Step type">
                 <button type="button" class="seg-btn timer ${step.type === 'timer' ? 'active' : ''}" data-step-type="timer" data-idx="${idx}">Timer</button>
                 <button type="button" class="seg-btn reps ${step.type === 'reps' ? 'active' : ''}" data-step-type="reps" data-idx="${idx}">Reps</button>
-                <button type="button" class="seg-btn rest ${step.type === 'rest' ? 'active' : ''}" data-step-type="rest" data-idx="${idx}">Rest</button>
+                <button type="button" class="seg-btn rest ${step.type === 'rest' ? 'active' : ''}" data-step-type="rest" data-idx="${idx}">🥤 Rest</button>
               </div>
 
               <div>
@@ -2403,7 +2423,7 @@
 
         const badge = byId('runner-badge');
         if (badge) {
-          if (step.type === 'rest') { badge.className = 'badge badge-sky'; badge.textContent = 'Rest'; }
+          if (step.type === 'rest') { badge.className = 'badge badge-sky'; badge.textContent = '🥤 Rest'; }
           else if (step.type === 'reps') { badge.className = 'badge badge-indigo'; badge.textContent = '🔁 Reps'; }
           else { badge.className = 'badge badge-emerald'; badge.textContent = '⏱️ Timer'; }
         }
@@ -2775,6 +2795,18 @@
               startRunner(routine);
             } else if (act === 'edit') {
               openEditor(routine);
+            } else if (act === 'duplicate') {
+              const duplicated = {
+                ...routine,
+                id: uid(),
+                title: `${routine.title} (Copy)`,
+                completedCount: 0,
+                steps: routine.steps.map((s) => ({ ...s, id: uid() }))
+              };
+              routines.splice(idx + 1, 0, duplicated);
+              saveRoutines();
+              renderHome();
+              showToast('Routine duplicated');
             } else if (act === 'reset-count') {
               openConfirm(
                 'Reset Count',

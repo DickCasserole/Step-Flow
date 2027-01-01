@@ -106,6 +106,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      min-height: 62px;
       padding: 12px 16px;
       background: rgba(11, 17, 32, 0.92);
       backdrop-filter: blur(10px);
@@ -328,7 +329,7 @@
        5. HOME VIEW & ROUTINE CARDS
        ========================================================================= */
     .routines-list {
-      padding: 14px 16px calc(92px + env(safe-area-inset-bottom, 0px));
+      padding: 16px 16px calc(92px + env(safe-area-inset-bottom, 0px));
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -619,6 +620,24 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      cursor: pointer;
+      border-radius: var(--radius-sm);
+      margin: -4px -6px;
+      padding: 4px 6px;
+      transition: background 0.14s ease, opacity 0.14s ease;
+    }
+
+    .step-card-top:hover {
+      background: rgba(148, 163, 184, 0.08);
+    }
+
+    .step-card-top:active {
+      opacity: 0.82;
+    }
+
+    .step-card-top:focus-visible {
+      outline: 2px solid var(--emerald);
+      outline-offset: 2px;
     }
 
     .step-compact-summary {
@@ -989,6 +1008,386 @@
     #toast.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
+    }
+
+    /* =========================================================================
+       8. SETTINGS VIEW (#view-settings)
+       ========================================================================= */
+    #view-settings .page-body {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+      gap: 0;
+    }
+
+    .settings-bottom-stack {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .accordion-card {
+      width: 100%;
+      padding: 0;
+      overflow: hidden;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .accordion-card.open {
+      border-color: var(--border-strong);
+    }
+
+    .accordion-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 16px;
+      background: transparent;
+      border: none;
+      font-size: 0.94rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      text-align: left;
+      color: var(--text);
+      transition: background 0.15s ease;
+    }
+
+    .accordion-header:hover {
+      background: rgba(148, 163, 184, 0.06);
+    }
+
+    .accordion-header:active {
+      transform: none;
+      opacity: 0.9;
+    }
+
+    .accordion-chevron {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      line-height: 1;
+      color: var(--text-muted);
+      transition: transform 0.22s ease, color 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .accordion-card.open .accordion-chevron {
+      transform: rotate(180deg);
+      color: var(--text);
+    }
+
+    .accordion-body {
+      display: none;
+      padding: 0 16px 16px;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+      padding-top: 14px;
+    }
+
+    .accordion-card.open .accordion-body {
+      display: block;
+    }
+
+    /* Toggle Rows & Modern Pill Switches */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      width: 100%;
+    }
+
+    .toggle-row > div:first-child {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 28px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: var(--bg-deep);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .slider::before {
+      content: '';
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      left: 3px;
+      top: 50%;
+      transform: translateY(-50%);
+      border-radius: 999px;
+      background: var(--text-muted);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .switch input:checked + .slider {
+      background: rgba(16, 185, 129, 0.28);
+      border-color: var(--emerald);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translate(20px, -50%);
+      background: var(--emerald-light);
+    }
+
+    .switch.indigo input:checked + .slider {
+      background: rgba(99, 102, 241, 0.28);
+      border-color: var(--indigo);
+    }
+
+    .switch.indigo input:checked + .slider::before {
+      background: var(--indigo-light);
+    }
+
+    .switch.sky input:checked + .slider {
+      background: rgba(14, 165, 233, 0.28);
+      border-color: var(--sky);
+    }
+
+    .switch.sky input:checked + .slider::before {
+      background: var(--sky-light);
+    }
+
+    .switch input:focus-visible + .slider {
+      outline: 2px solid var(--emerald);
+      outline-offset: 2px;
+    }
+
+    /* Quick Preset Chip Buttons */
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .preset-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .preset-btn.active {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: var(--emerald);
+      color: var(--emerald-light);
+    }
+
+    .preset-btn.sky.active {
+      background: rgba(14, 165, 233, 0.22);
+      border-color: var(--sky);
+      color: var(--sky-light);
+    }
+
+    /* Rest Duration Stepper */
+    .stepper-inline {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .stepper-btn {
+      padding: 7px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--card-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .stepper-btn:hover {
+      border-color: var(--border-strong);
+    }
+
+    #setting-rest-seconds {
+      font-variant-numeric: tabular-nums;
+      font-weight: 800;
+      text-align: center;
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    /* =========================================================================
+       9. PASSPORT STAMP BOOK (#view-history)
+       ========================================================================= */
+    .history-list {
+      padding: 16px 16px calc(32px + env(safe-area-inset-bottom, 0px));
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 14px;
+      align-content: start;
+      width: 100%;
+      flex: 1 1 auto;
+    }
+
+    .history-empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 48px 22px;
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1.55;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      background: rgba(19, 28, 49, 0.55);
+    }
+
+    .passport-stamp {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 5px;
+      padding: 16px 12px;
+      min-height: 140px;
+      background: var(--card);
+      border: 2px dashed rgba(148, 163, 184, 0.35);
+      border-radius: var(--radius-lg);
+      color: var(--emerald-light);
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .passport-stamp:hover {
+      background: var(--card-elevated);
+    }
+
+    .passport-stamp:active {
+      transform: scale(0.96);
+    }
+
+    .passport-stamp.selected {
+      box-shadow: 0 0 0 2px currentColor, 0 12px 24px rgba(2, 6, 23, 0.55);
+      border-style: solid;
+      z-index: 4;
+    }
+
+    .passport-stamp.shape-circle {
+      border-radius: 999px;
+      aspect-ratio: 1 / 1;
+      padding: 18px 12px;
+    }
+
+    .passport-stamp.shape-ticket {
+      border-radius: 10px;
+    }
+
+    .passport-stamp.shape-pill {
+      border-radius: 28px;
+    }
+
+    .passport-stamp.ink-emerald { color: var(--emerald-light); border-color: rgba(16, 185, 129, 0.55); }
+    .passport-stamp.ink-sky     { color: var(--sky-light);     border-color: rgba(14, 165, 233, 0.55); }
+    .passport-stamp.ink-amber   { color: #fcd34d;              border-color: rgba(245, 158, 11, 0.55); }
+    .passport-stamp.ink-rose    { color: #fda4af;              border-color: rgba(244, 63, 94, 0.55); }
+    .passport-stamp.ink-indigo  { color: var(--indigo-light);  border-color: rgba(99, 102, 241, 0.55); }
+    .passport-stamp.ink-teal    { color: #5eead4;              border-color: rgba(20, 184, 166, 0.55); }
+
+    .stamp-kicker {
+      font-size: 0.62rem;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      opacity: 0.85;
+    }
+
+    .stamp-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .stamp-divider {
+      width: 60%;
+      height: 1px;
+      background: currentColor;
+      opacity: 0.35;
+      margin: 2px 0;
+    }
+
+    .stamp-date,
+    .stamp-time,
+    .stamp-elapsed {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.72rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .stamp-time,
+    .stamp-elapsed {
+      color: var(--text-muted);
+      font-size: 0.68rem;
+    }
+
+    .stamp-delete-btn {
+      display: none;
+      margin-top: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(244, 63, 94, 0.2);
+      border: 1px solid rgba(244, 63, 94, 0.55);
+      color: #fda4af;
+      font-size: 0.7rem;
+      font-weight: 800;
+    }
+
+    .passport-stamp.selected .stamp-delete-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
   </style>
 </head>
@@ -1674,7 +2073,7 @@
         listEl.innerHTML = '';
 
         if (!routines.length) {
-          listEl.innerHTML = '<div class="home-empty">No routines yet. Tap <strong>+</strong> to create your first routine.</div>';
+          listEl.innerHTML = '<div class="home-empty">Tap <strong>+</strong> to create your first routine.</div>';
           return;
         }
 
@@ -1917,16 +2316,23 @@
             : `<button type="button" class="btn btn-secondary btn-sm" data-step-act="pick-img" data-idx="${idx}">+ Upload Image</button>`;
 
           card.innerHTML = `
-            <div class="step-card-top">
+            <div class="step-card-top" data-step-toggle-idx="${idx}" role="button" tabindex="0" aria-expanded="${isExpanded ? 'true' : 'false'}" aria-label="${isExpanded ? 'Collapse' : 'Expand'} step ${idx + 1}: ${escapeHtml(label)}">
               <div class="step-compact-summary">
                 <span class="step-compact-title">#${idx + 1} ${icon} ${escapeHtml(label)}</span>
                 <span class="step-compact-meta ${step.type}">${meta}</span>
               </div>
               <div class="step-card-actions">
-                <button type="button" class="step-expand-btn" data-step-act="toggle" data-idx="${idx}">${isExpanded ? 'Done' : 'Edit'}</button>
                 <button type="button" class="mini-btn" data-step-act="up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''} aria-label="Move up">↑</button>
                 <button type="button" class="mini-btn" data-step-act="down" data-idx="${idx}" ${idx === draftSteps.length - 1 ? 'disabled' : ''} aria-label="Move down">↓</button>
-                <button type="button" class="mini-btn" data-step-act="del" data-idx="${idx}" style="color: var(--rose);" aria-label="Delete step">✕</button>
+                <button type="button" class="mini-btn" data-step-act="del" data-idx="${idx}" style="color: var(--rose);" aria-label="Delete step" title="Delete step">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                    <path d="M10 11v6"></path>
+                    <path d="M14 11v6"></path>
+                    <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                  </svg>
+                </button>
               </div>
             </div>
 
@@ -2576,35 +2982,57 @@
             }
 
             const actBtn = e.target.closest('button[data-step-act]');
-            if (!actBtn) return;
-            const idx = Number(actBtn.dataset.idx);
-            const act = actBtn.dataset.stepAct;
-            const step = draftSteps[idx];
-            if (!step) return;
+            if (actBtn) {
+              e.stopPropagation();
+              const idx = Number(actBtn.dataset.idx);
+              const act = actBtn.dataset.stepAct;
+              const step = draftSteps[idx];
+              if (!step) return;
 
-            if (act === 'toggle') {
+              if (act === 'up' && idx > 0) {
+                [draftSteps[idx - 1], draftSteps[idx]] = [draftSteps[idx], draftSteps[idx - 1]];
+                renderEditorSteps();
+              } else if (act === 'down' && idx < draftSteps.length - 1) {
+                [draftSteps[idx], draftSteps[idx + 1]] = [draftSteps[idx + 1], draftSteps[idx]];
+                renderEditorSteps();
+              } else if (act === 'del') {
+                if (draftSteps.length <= 1) { showToast('A routine needs at least 1 step'); return; }
+                expandedStepIds.delete(step.id);
+                draftSteps.splice(idx, 1);
+                renderEditorSteps();
+              } else if (act === 'pick-img') {
+                const fileInp = stepsListEl.querySelector(`input[data-file-idx="${idx}"]`);
+                if (fileInp) fileInp.click();
+              } else if (act === 'rm-img') {
+                draftSteps[idx].image = null;
+                renderEditorSteps();
+                showToast('Image removed');
+              }
+              return;
+            }
+
+            const headerRow = e.target.closest('.step-card-top[data-step-toggle-idx]');
+            if (headerRow) {
+              const idx = Number(headerRow.dataset.stepToggleIdx);
+              const step = draftSteps[idx];
+              if (!step) return;
               if (expandedStepIds.has(step.id)) expandedStepIds.delete(step.id);
               else { expandedStepIds.clear(); expandedStepIds.add(step.id); }
               renderEditorSteps();
-            } else if (act === 'up' && idx > 0) {
-              [draftSteps[idx - 1], draftSteps[idx]] = [draftSteps[idx], draftSteps[idx - 1]];
-              renderEditorSteps();
-            } else if (act === 'down' && idx < draftSteps.length - 1) {
-              [draftSteps[idx], draftSteps[idx + 1]] = [draftSteps[idx + 1], draftSteps[idx]];
-              renderEditorSteps();
-            } else if (act === 'del') {
-              if (draftSteps.length <= 1) { showToast('A routine needs at least 1 step'); return; }
-              expandedStepIds.delete(step.id);
-              draftSteps.splice(idx, 1);
-              renderEditorSteps();
-            } else if (act === 'pick-img') {
-              const fileInp = stepsListEl.querySelector(`input[data-file-idx="${idx}"]`);
-              if (fileInp) fileInp.click();
-            } else if (act === 'rm-img') {
-              draftSteps[idx].image = null;
-              renderEditorSteps();
-              showToast('Image removed');
             }
+          });
+
+          stepsListEl.addEventListener('keydown', (e) => {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            const headerRow = e.target.closest('.step-card-top[data-step-toggle-idx]');
+            if (!headerRow || e.target !== headerRow) return;
+            e.preventDefault();
+            const idx = Number(headerRow.dataset.stepToggleIdx);
+            const step = draftSteps[idx];
+            if (!step) return;
+            if (expandedStepIds.has(step.id)) expandedStepIds.delete(step.id);
+            else { expandedStepIds.clear(); expandedStepIds.add(step.id); }
+            renderEditorSteps();
           });
 
           stepsListEl.addEventListener('input', (e) => {

@@ -915,6 +915,87 @@
       border-radius: var(--radius-md);
     }
 
+    /* =========================================================================
+       6.7 COMPLETION SCREEN (#view-complete)
+       ========================================================================= */
+    .complete-main {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px 16px calc(32px + env(safe-area-inset-bottom, 0px));
+      gap: 16px;
+      width: 100%;
+    }
+
+    .complete-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16);
+      border: 2px solid var(--emerald);
+      color: var(--emerald-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.1rem;
+      font-weight: 800;
+      box-shadow: 0 0 28px rgba(16, 185, 129, 0.25);
+    }
+
+    .complete-main > div:first-of-type {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .complete-stats {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .stat-box {
+      background: #111827;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .stat-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 1.75rem;
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--text);
+    }
+
+    .stat-lbl {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .complete-main .btn {
+      min-height: 48px;
+      border-radius: var(--radius-md);
+      font-size: 0.94rem;
+      font-weight: 700;
+    }
+
     .toast.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
@@ -1389,6 +1470,119 @@
       align-items: center;
       justify-content: center;
     }
+
+    /* =========================================================================
+       10. EXERCISE LIBRARY MODAL (#modal-library)
+       ========================================================================= */
+    .add-step-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .library-box {
+      width: 100%;
+      max-width: 440px;
+      max-height: 82dvh;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    .library-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .library-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .library-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      overflow-y: auto;
+      padding: 2px 2px 4px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .library-card {
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+      color: var(--text);
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+    }
+
+    .library-card:hover {
+      border-color: var(--emerald);
+      background: var(--card-elevated);
+    }
+
+    .library-card-thumb {
+      width: 100%;
+      height: 76px;
+      border-radius: 10px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      overflow: hidden;
+    }
+
+    .library-card-thumb img {
+      width: auto;
+      max-width: 100%;
+      height: auto;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .library-card-title {
+      font-size: 0.84rem;
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--text);
+    }
+
+    .library-card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .library-empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+    }
   </style>
 </head>
 <body>
@@ -1468,7 +1662,8 @@
         <div class="add-step-bar">
           <button type="button" class="btn btn-secondary btn-sm" data-add-type="timer">+ Timer</button>
           <button type="button" class="btn btn-secondary btn-sm" data-add-type="reps">+ Reps</button>
-          <button type="button" class="btn btn-secondary btn-sm" data-add-type="rest">+ 🥤 Rest</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-add-type="rest">+ Rest</button>
+          <button id="btn-open-library" type="button" class="btn btn-emerald btn-sm">+ Library</button>
         </div>
       </main>
     </section>
@@ -1731,20 +1926,42 @@
     <div class="lightbox-box">
       <img id="lightbox-img" class="lightbox-img" src="" alt="Step reference full view" />
       <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-        <span id="lightbox-caption" style="font-size: 0.86rem; font-weight: 700;"></span>
+        <span id="lightbox-caption" style="font-size: 0.85rem; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"></span>
         <button id="btn-close-lightbox" class="btn btn-secondary btn-sm" type="button">Close</button>
       </div>
     </div>
   </div>
 
+  <!-- EXERCISE LIBRARY MODAL -->
+  <div id="modal-library" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="library-title">
+    <div class="library-box">
+      <div class="library-header">
+        <h3 id="library-title" style="font-size: 1.02rem; font-weight: 800;">Exercise Library</h3>
+        <button id="btn-close-library" class="btn btn-secondary btn-sm" type="button">Close</button>
+      </div>
+      <input id="input-library-search" class="text-input" type="search" placeholder="Search exercises..." aria-label="Search exercises" />
+      <div id="library-filters" class="library-filters" role="tablist" aria-label="Exercise categories">
+        <button type="button" class="preset-btn active" data-lib-cat="All">All</button>
+        <button type="button" class="preset-btn" data-lib-cat="Cardio">Cardio</button>
+        <button type="button" class="preset-btn" data-lib-cat="Core">Core</button>
+        <button type="button" class="preset-btn" data-lib-cat="Upper">Upper</button>
+        <button type="button" class="preset-btn" data-lib-cat="Lower">Lower</button>
+        <button type="button" class="preset-btn" data-lib-cat="Stretch">Stretch</button>
+      </div>
+      <div id="library-grid" class="library-grid"></div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+  <!-- CONFETTI OVERLAY CANVAS -->
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
 
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       /* =======================================================================
-         1. CONSTANTS, DEFAULTS & SAFE STORAGE
+         1. CONSTANTS, DEFAULTS & EXERCISE LIBRARY
          ======================================================================= */
       const STORAGE_KEY_ROUTINES = 'stepflow_v2_routines';
       const STORAGE_KEY_SETTINGS = 'stepflow_v2_settings';
@@ -1753,127 +1970,988 @@
       const DEFAULT_SETTINGS = {
         readyEnabled: true,
         readySeconds: 3,
-        autoRestByDefault: true,
+        autoRestByDefault: false,
         defaultRestSeconds: 30,
         soundEnabled: true,
         vibrateEnabled: true
       };
 
-      const memoryStore = {};
+      function svgDataUri(innerSvg) {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 80" fill="none" stroke-linecap="round" stroke-linejoin="round">${innerSvg}</svg>`;
+        return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+      }
 
-      function safeGetStorage(key) {
-        try {
-          return window.localStorage.getItem(key);
-        } catch (e) {
-          return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
+      const EXERCISE_LIBRARY = [
+        {
+          id: 'lib_abdominal_crunches',
+          title: 'Abdominal Crunches',
+          category: 'Core',
+          type: 'reps',
+          duration: 30,
+          reps: 20,
+          notes: 'Lift shoulder blades off the mat using your abs, not your neck.',
+          image: svgDataUri(
+            '<line x1="14" y1="66" x2="106" y2="66" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="32" cy="44" r="6" stroke="#a5b4fc" stroke-width="3"/>' +
+            '<path d="M36 49 L58 60 L74 42 L90 64" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<path d="M38 46 L48 36" stroke="#a5b4fc" stroke-width="2.5"/>' +
+            '<path d="M24 38 Q28 28 40 28" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="3 3"/>'
+          )
+        },
+        {
+          id: 'lib_bear_crawls',
+          title: 'Bear Crawls',
+          category: 'Cardio',
+          type: 'timer',
+          duration: 30,
+          reps: 1,
+          notes: 'Keep knees hovering an inch above the floor and move opposite hand and foot.',
+          image: svgDataUri(
+            '<line x1="14" y1="66" x2="106" y2="66" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="32" cy="38" r="6" stroke="#34d399" stroke-width="3"/>' +
+            '<line x1="38" y1="42" x2="74" y2="42" stroke="#f1f5f9" stroke-width="4"/>' +
+            '<line x1="42" y1="42" x2="36" y2="64" stroke="#f1f5f9" stroke-width="3"/>' +
+            '<path d="M74 42 L68 56 L82 64" stroke="#34d399" stroke-width="3"/>' +
+            '<path d="M20 26 L44 26 M38 22 L44 26 L38 30" stroke="#94a3b8" stroke-width="1.8"/>'
+          )
+        },
+        {
+          id: 'lib_bent_leg_twist',
+          title: 'Bent Leg Twist',
+          category: 'Core',
+          type: 'timer',
+          duration: 30,
+          reps: 16,
+          notes: 'Keep shoulders flat on the mat while lowering bent knees side to side.',
+          image: svgDataUri(
+            '<line x1="14" y1="66" x2="106" y2="66" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="28" cy="54" r="5.5" stroke="#34d399" stroke-width="3"/>' +
+            '<line x1="34" y1="56" x2="64" y2="56" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<path d="M64 56 L72 38 L90 42" stroke="#34d399" stroke-width="3.5"/>' +
+            '<path d="M84 28 Q94 34 88 48" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="3 3"/>'
+          )
+        },
+        {
+          id: 'lib_bicycle_crunches',
+          title: 'Bicycle Crunches',
+          category: 'Core',
+          type: 'reps',
+          duration: 30,
+          reps: 20,
+          notes: 'Rotate opposite elbow toward bent knee with controlled pacing.',
+          image: svgDataUri(
+            '<line x1="14" y1="66" x2="106" y2="66" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="30" cy="44" r="6" stroke="#a5b4fc" stroke-width="3"/>' +
+            '<line x1="36" y1="48" x2="62" y2="60" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<path d="M38 44 L54 34" stroke="#a5b4fc" stroke-width="2.8"/>' +
+            '<path d="M62 60 L58 38 L74 42" stroke="#a5b4fc" stroke-width="3"/>' +
+            '<line x1="62" y1="60" x2="96" y2="46" stroke="#f1f5f9" stroke-width="3"/>'
+          )
+        },
+        {
+          id: 'lib_broad_jumps',
+          title: 'Broad Jumps',
+          category: 'Lower',
+          type: 'reps',
+          duration: 30,
+          reps: 10,
+          notes: 'Swing arms back, explode forward, and land softly in a quarter squat.',
+          image: svgDataUri(
+            '<line x1="14" y1="68" x2="106" y2="68" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="64" cy="24" r="6" stroke="#a5b4fc" stroke-width="3"/>' +
+            '<line x1="62" y1="30" x2="50" y2="46" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<path d="M58 34 L76 28" stroke="#a5b4fc" stroke-width="3"/>' +
+            '<path d="M50 46 L60 54 L46 62" stroke="#f1f5f9" stroke-width="3"/>' +
+            '<path d="M22 64 Q52 24 88 58" stroke="#34d399" stroke-width="1.8" stroke-dasharray="4 3"/>'
+          )
+        },
+        {
+          id: 'lib_burpees',
+          title: 'Burpees',
+          category: 'Cardio',
+          type: 'reps',
+          duration: 40,
+          reps: 10,
+          notes: 'Drop to a plank, snap feet back in, and finish with a crisp jump.',
+          image: svgDataUri(
+            '<line x1="14" y1="68" x2="106" y2="68" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="60" cy="16" r="6" stroke="#34d399" stroke-width="3"/>' +
+            '<line x1="60" y1="22" x2="60" y2="42" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<path d="M60 28 L46 14 M60 28 L74 14" stroke="#34d399" stroke-width="3"/>' +
+            '<path d="M60 42 L48 56 M60 42 L72 56" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<path d="M28 56 L28 24 M24 30 L28 24 L32 30" stroke="#94a3b8" stroke-width="1.8"/>'
+          )
+        },
+        {
+          id: 'lib_butt_kicks',
+          title: 'Butt Kicks',
+          category: 'Cardio',
+          type: 'timer',
+          duration: 30,
+          reps: 30,
+          notes: 'Jog in place and snap your heels up toward your glutes.',
+          image: svgDataUri(
+            '<line x1="16" y1="68" x2="104" y2="68" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="60" cy="18" r="6" stroke="#34d399" stroke-width="3"/>' +
+            '<line x1="60" y1="24" x2="58" y2="46" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<path d="M59 30 L48 38 M59 30 L70 36" stroke="#f1f5f9" stroke-width="3"/>' +
+            '<line x1="58" y1="46" x2="54" y2="67" stroke="#f1f5f9" stroke-width="3"/>' +
+            '<path d="M58 46 L72 56 L66 44" stroke="#34d399" stroke-width="3"/>'
+          )
+        },
+        {
+          id: 'lib_childs_pose',
+          title: 'Child’s Pose',
+          category: 'Stretch',
+          type: 'timer',
+          duration: 30,
+          reps: 1,
+          notes: 'Sink hips toward your heels, extend arms forward, and breathe deeply.',
+          image: svgDataUri(
+            '<line x1="14" y1="64" x2="106" y2="64" stroke="#475569" stroke-width="2"/>' +
+            '<path d="M24 60 L54 44 L88 60" stroke="#f1f5f9" stroke-width="4"/>' +
+            '<circle cx="72" cy="54" r="5" stroke="#38bdf8" stroke-width="2.8"/>' +
+            '<line x1="76" y1="57" x2="100" y2="61" stroke="#38bdf8" stroke-width="2.8"/>' +
+            '<path d="M24 60 L44 60" stroke="#94a3b8" stroke-width="2.5"/>'
+          )
+        },
+        {
+          id: 'lib_clapping_crunches',
+          title: 'Clapping Crunches',
+          category: 'Core',
+          type: 'reps',
+          duration: 30,
+          reps: 16,
+          notes: 'Crunch up and clap behind the raised knee, alternating sides each rep.',
+          image: svgDataUri(
+            '<line x1="14" y1="66" x2="106" y2="66" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="34" cy="40" r="6" stroke="#a5b4fc" stroke-width="3"/>' +
+            '<line x1="38" y1="45" x2="62" y2="60" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<path d="M62 60 L62 36 L78 44" stroke="#a5b4fc" stroke-width="3"/>' +
+            '<path d="M40 44 L66 44" stroke="#a5b4fc" stroke-width="2.8"/>' +
+            '<line x1="62" y1="60" x2="94" y2="62" stroke="#f1f5f9" stroke-width="3"/>'
+          )
+        },
+        {
+          id: 'lib_cobra_stretch',
+          title: 'Cobra Stretch',
+          category: 'Stretch',
+          type: 'timer',
+          duration: 30,
+          reps: 1,
+          notes: 'Keep hips grounded, relax shoulders down, and gently lift your chest.',
+          image: svgDataUri(
+            '<line x1="14" y1="64" x2="106" y2="64" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="34" cy="28" r="6" stroke="#38bdf8" stroke-width="3"/>' +
+            '<path d="M36 34 Q42 58 64 60 L96 60" stroke="#f1f5f9" stroke-width="4"/>' +
+            '<line x1="38" y1="40" x2="36" y2="62" stroke="#38bdf8" stroke-width="3"/>'
+          )
+        },
+        {
+          id: 'lib_crisscross_jacks',
+          title: 'Crisscross Jacks',
+          category: 'Cardio',
+          type: 'timer',
+          duration: 30,
+          reps: 20,
+          notes: 'Cross arms in front of chest and alternate crossing legs smoothly.',
+          image: svgDataUri(
+            '<circle cx="60" cy="18" r="6.5" stroke="#34d399" stroke-width="3"/>' +
+            '<line x1="60" y1="25" x2="60" y2="48" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<path d="M46 30 L74 42 M74 30 L46 42" stroke="#34d399" stroke-width="2.8"/>' +
+            '<path d="M56 48 L68 68 M64 48 L52 68" stroke="#f1f5f9" stroke-width="3.2"/>'
+          )
+        },
+        {
+          id: 'lib_dead_bug',
+          title: 'Dead Bug',
+          category: 'Core',
+          type: 'reps',
+          duration: 30,
+          reps: 16,
+          notes: 'Press lower back flat into the floor while extending opposite arm and leg.',
+          image: svgDataUri(
+            '<line x1="14" y1="66" x2="106" y2="66" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="28" cy="54" r="5.5" stroke="#a5b4fc" stroke-width="3"/>' +
+            '<line x1="34" y1="58" x2="66" y2="58" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<line x1="40" y1="58" x2="40" y2="30" stroke="#a5b4fc" stroke-width="3"/>' +
+            '<path d="M66 58 L66 38 L86 38" stroke="#f1f5f9" stroke-width="3"/>' +
+            '<line x1="66" y1="58" x2="96" y2="56" stroke="#a5b4fc" stroke-width="3"/>'
+          )
+        },
+        {
+          id: 'lib_fast_feet',
+          title: 'Fast Feet (Quick Feet)',
+          category: 'Cardio',
+          type: 'timer',
+          duration: 30,
+          reps: 1,
+          notes: 'Stay low in an athletic stance and chop feet as rapidly as possible.',
+          image: svgDataUri(
+            '<line x1="14" y1="68" x2="106" y2="68" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="60" cy="22" r="6" stroke="#34d399" stroke-width="3"/>' +
+            '<line x1="60" y1="28" x2="58" y2="48" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<path d="M58 34 L44 40 M58 34 L74 38" stroke="#f1f5f9" stroke-width="3"/>' +
+            '<path d="M58 48 L48 64 M58 48 L68 62" stroke="#34d399" stroke-width="3"/>' +
+            '<path d="M36 62 L44 62 M76 62 L84 62" stroke="#94a3b8" stroke-width="2"/>'
+          )
+        },
+        {
+          id: 'lib_flutter_kicks',
+          title: 'Flutter Kicks',
+          category: 'Core',
+          type: 'timer',
+          duration: 30,
+          reps: 20,
+          notes: 'Keep lower back anchored and make small, crisp alternating leg kicks.',
+          image: svgDataUri(
+            '<line x1="14" y1="66" x2="106" y2="66" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="24" cy="54" r="5.5" stroke="#34d399" stroke-width="3"/>' +
+            '<line x1="30" y1="58" x2="58" y2="58" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<line x1="58" y1="58" x2="96" y2="42" stroke="#34d399" stroke-width="3"/>' +
+            '<line x1="58" y1="58" x2="96" y2="54" stroke="#f1f5f9" stroke-width="3"/>'
+          )
+        },
+        {
+          id: 'lib_froggers',
+          title: 'Froggers',
+          category: 'Cardio',
+          type: 'reps',
+          duration: 30,
+          reps: 12,
+          notes: 'Jump feet wide outside your hands from a plank, lift chest, and hop back.',
+          image: svgDataUri(
+            '<line x1="14" y1="66" x2="106" y2="66" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="38" cy="36" r="6" stroke="#34d399" stroke-width="3"/>' +
+            '<path d="M42 42 L68 54" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<line x1="48" y1="45" x2="40" y2="64" stroke="#f1f5f9" stroke-width="3"/>' +
+            '<path d="M68 54 L58 46 L52 64" stroke="#34d399" stroke-width="3"/>' +
+            '<path d="M84 56 L66 56 M72 52 L66 56 L72 60" stroke="#94a3b8" stroke-width="1.8"/>'
+          )
+        },
+        {
+          id: 'lib_glute_bridge',
+          title: 'Glute Bridge',
+          category: 'Lower',
+          type: 'reps',
+          duration: 30,
+          reps: 15,
+          notes: 'Drive through heels, lift hips until torso aligns, squeeze at the top.',
+          image: svgDataUri(
+            '<line x1="14" y1="66" x2="106" y2="66" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="24" cy="58" r="5.5" stroke="#a5b4fc" stroke-width="3"/>' +
+            '<line x1="30" y1="62" x2="62" y2="42" stroke="#f1f5f9" stroke-width="4"/>' +
+            '<line x1="62" y1="42" x2="80" y2="44" stroke="#a5b4fc" stroke-width="3.5"/>' +
+            '<line x1="80" y1="44" x2="88" y2="65" stroke="#f1f5f9" stroke-width="3.5"/>'
+          )
+        },
+        {
+          id: 'lib_heel_touches',
+          title: 'Heel Touch (Penguin Crunches)',
+          category: 'Core',
+          type: 'reps',
+          duration: 30,
+          reps: 30,
+          notes: 'Crunch shoulders slightly off the mat and reach side to side.',
+          image: svgDataUri(
+            '<line x1="14" y1="66" x2="106" y2="66" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="30" cy="48" r="6" stroke="#a5b4fc" stroke-width="3"/>' +
+            '<path d="M36 52 L60 62 L76 42 L92 64" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<path d="M42 54 Q64 58 84 62" stroke="#a5b4fc" stroke-width="2.5" stroke-dasharray="3 3"/>'
+          )
+        },
+        {
+          id: 'lib_high_knees',
+          title: 'High Knees',
+          category: 'Cardio',
+          type: 'timer',
+          duration: 30,
+          reps: 30,
+          notes: 'Drive knees up to hip height while pumping your arms.',
+          image: svgDataUri(
+            '<line x1="16" y1="68" x2="104" y2="68" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="58" cy="18" r="6" stroke="#34d399" stroke-width="3"/>' +
+            '<line x1="58" y1="24" x2="58" y2="46" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<path d="M58 30 L44 36 M58 30 L72 24" stroke="#f1f5f9" stroke-width="3"/>' +
+            '<line x1="58" y1="46" x2="52" y2="67" stroke="#f1f5f9" stroke-width="3"/>' +
+            '<path d="M58 46 L76 42 L74 58" stroke="#34d399" stroke-width="3.2"/>'
+          )
+        },
+        {
+          id: 'lib_high_knee_skips',
+          title: 'High-Knee Skips',
+          category: 'Cardio',
+          type: 'timer',
+          duration: 30,
+          reps: 20,
+          notes: 'Add a rhythmic hop on each step while driving your knee high.',
+          image: svgDataUri(
+            '<line x1="16" y1="68" x2="104" y2="68" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="58" cy="15" r="6" stroke="#34d399" stroke-width="3"/>' +
+            '<line x1="58" y1="21" x2="58" y2="42" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<path d="M58 26 L44 32 M58 26 L72 16" stroke="#34d399" stroke-width="3"/>' +
+            '<line x1="58" y1="42" x2="50" y2="62" stroke="#f1f5f9" stroke-width="3"/>' +
+            '<path d="M58 42 L74 36 L72 52" stroke="#34d399" stroke-width="3.2"/>'
+          )
+        },
+        {
+          id: 'lib_hollow_body_hold',
+          title: 'Hollow Body Hold',
+          category: 'Core',
+          type: 'timer',
+          duration: 30,
+          reps: 1,
+          notes: 'Press lower back down, lift shoulders and straight legs slightly off the mat.',
+          image: svgDataUri(
+            '<line x1="14" y1="66" x2="106" y2="66" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="34" cy="46" r="5.5" stroke="#34d399" stroke-width="3"/>' +
+            '<path d="M18 34 L36 52 Q60 64 84 52 L100 38" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<path d="M20 36 L34 50" stroke="#34d399" stroke-width="2.8"/>'
+          )
+        },
+        {
+          id: 'lib_inchworms',
+          title: 'Inchworms',
+          category: 'Upper',
+          type: 'reps',
+          duration: 40,
+          reps: 8,
+          notes: 'Hinge at the hips, walk hands out to a plank, and walk back up.',
+          image: svgDataUri(
+            '<line x1="14" y1="66" x2="106" y2="66" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="34" cy="44" r="5.5" stroke="#a5b4fc" stroke-width="3"/>' +
+            '<path d="M26 64 L54 28 L86 64" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<path d="M68 38 L86 38 M80 34 L86 38 L80 42" stroke="#94a3b8" stroke-width="1.8"/>'
+          )
+        },
+        {
+          id: 'lib_jumping_jacks',
+          title: 'Jumping Jacks',
+          category: 'Cardio',
+          type: 'timer',
+          duration: 30,
+          reps: 20,
+          notes: 'Land softly with knees slightly bent and arms overhead.',
+          image: svgDataUri(
+            '<circle cx="60" cy="18" r="7" stroke="#34d399" stroke-width="3"/>' +
+            '<line x1="60" y1="25" x2="60" y2="48" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<path d="M60 32 L40 16 M60 32 L80 16" stroke="#34d399" stroke-width="3"/>' +
+            '<path d="M60 48 L43 68 M60 48 L77 68" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<path d="M32 30 Q26 22 33 14 M88 30 Q94 22 87 14" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="3 3"/>'
+          )
+        },
+        {
+          id: 'lib_lateral_shuffles',
+          title: 'Lateral Shuffles',
+          category: 'Cardio',
+          type: 'timer',
+          duration: 30,
+          reps: 1,
+          notes: 'Stay low in a half-squat and shuffle briskly side to side without crossing feet.',
+          image: svgDataUri(
+            '<line x1="14" y1="68" x2="106" y2="68" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="60" cy="24" r="6" stroke="#34d399" stroke-width="3"/>' +
+            '<line x1="60" y1="30" x2="60" y2="48" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<path d="M60 48 L46 66 M60 48 L74 66" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<path d="M22 40 L38 40 M28 36 L22 40 L28 44 M98 40 L82 40 M92 36 L98 40 L92 44" stroke="#34d399" stroke-width="2"/>'
+          )
+        },
+        {
+          id: 'lib_leg_in_and_outs',
+          title: 'Leg In & Outs',
+          category: 'Core',
+          type: 'reps',
+          duration: 30,
+          reps: 16,
+          notes: 'Balance on sit bones, tuck knees to chest, then extend legs straight out.',
+          image: svgDataUri(
+            '<line x1="14" y1="66" x2="106" y2="66" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="42" cy="34" r="5.5" stroke="#a5b4fc" stroke-width="3"/>' +
+            '<line x1="44" y1="40" x2="58" y2="60" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<path d="M58 60 L74 44 L96 52" stroke="#a5b4fc" stroke-width="3"/>' +
+            '<path d="M74 34 L94 34 M88 30 L94 34 L88 38" stroke="#94a3b8" stroke-width="1.8"/>'
+          )
+        },
+        {
+          id: 'lib_leg_raises',
+          title: 'Leg Raises',
+          category: 'Core',
+          type: 'reps',
+          duration: 30,
+          reps: 15,
+          notes: 'Lower straight legs slowly toward the floor without arching your lower back.',
+          image: svgDataUri(
+            '<line x1="14" y1="66" x2="106" y2="66" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="26" cy="56" r="5.5" stroke="#a5b4fc" stroke-width="3"/>' +
+            '<line x1="32" y1="60" x2="62" y2="60" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<line x1="62" y1="60" x2="64" y2="24" stroke="#a5b4fc" stroke-width="3.5"/>' +
+            '<path d="M72 28 Q84 36 86 52" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="3 3"/>'
+          )
+        },
+        {
+          id: 'lib_long_arm_crunches',
+          title: 'Long Arm Crunches',
+          category: 'Core',
+          type: 'reps',
+          duration: 30,
+          reps: 16,
+          notes: 'Keep arms extended straight behind your ears as you curl your upper back up.',
+          image: svgDataUri(
+            '<line x1="14" y1="66" x2="106" y2="66" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="36" cy="40" r="5.5" stroke="#a5b4fc" stroke-width="3"/>' +
+            '<path d="M40 46 L62 60 L76 42 L92 64" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<line x1="36" y1="44" x2="18" y2="24" stroke="#a5b4fc" stroke-width="3"/>'
+          )
+        },
+        {
+          id: 'lib_lunge_jumps',
+          title: 'Lunge Jumps (Alternating)',
+          category: 'Lower',
+          type: 'reps',
+          duration: 30,
+          reps: 12,
+          notes: 'Explode upward out of a lunge and switch legs smoothly in mid-air.',
+          image: svgDataUri(
+            '<line x1="14" y1="68" x2="106" y2="68" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="58" cy="18" r="6" stroke="#a5b4fc" stroke-width="3"/>' +
+            '<line x1="58" y1="24" x2="58" y2="44" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<path d="M58 44 L78 48 L76 64" stroke="#f1f5f9" stroke-width="3.2"/>' +
+            '<path d="M58 44 L40 58 L26 62" stroke="#a5b4fc" stroke-width="3.2"/>' +
+            '<path d="M32 32 L32 16 M28 22 L32 16 L36 22" stroke="#34d399" stroke-width="1.8"/>'
+          )
+        },
+        {
+          id: 'lib_lunges',
+          title: 'Lunges',
+          category: 'Lower',
+          type: 'reps',
+          duration: 30,
+          reps: 12,
+          notes: 'Step forward, lower back knee near the floor, and push through front heel.',
+          image: svgDataUri(
+            '<line x1="16" y1="68" x2="104" y2="68" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="58" cy="18" r="6" stroke="#a5b4fc" stroke-width="3"/>' +
+            '<line x1="58" y1="24" x2="58" y2="46" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<path d="M58 46 L78 48 L78 67" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<path d="M58 46 L42 62 L28 66" stroke="#a5b4fc" stroke-width="3"/>'
+          )
+        },
+        {
+          id: 'lib_lying_swing_legs_left',
+          title: 'Lying Swing Legs Left',
+          category: 'Core',
+          type: 'timer',
+          duration: 30,
+          reps: 12,
+          notes: 'Keep shoulders flat and swing both legs gently toward the left side.',
+          image: svgDataUri(
+            '<line x1="14" y1="66" x2="106" y2="66" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="62" cy="54" r="5.5" stroke="#34d399" stroke-width="3"/>' +
+            '<line x1="62" y1="58" x2="62" y2="42" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<line x1="62" y1="42" x2="30" y2="28" stroke="#34d399" stroke-width="3.5"/>' +
+            '<path d="M46 22 L30 22 M36 18 L30 22 L36 26" stroke="#94a3b8" stroke-width="1.8"/>'
+          )
+        },
+        {
+          id: 'lib_lying_swing_legs_right',
+          title: 'Lying Swing Legs Right',
+          category: 'Core',
+          type: 'timer',
+          duration: 30,
+          reps: 12,
+          notes: 'Keep shoulders flat and swing both legs gently toward the right side.',
+          image: svgDataUri(
+            '<line x1="14" y1="66" x2="106" y2="66" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="58" cy="54" r="5.5" stroke="#34d399" stroke-width="3"/>' +
+            '<line x1="58" y1="58" x2="58" y2="42" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<line x1="58" y1="42" x2="90" y2="28" stroke="#34d399" stroke-width="3.5"/>' +
+            '<path d="M74 22 L90 22 M84 18 L90 22 L84 26" stroke="#94a3b8" stroke-width="1.8"/>'
+          )
+        },
+        {
+          id: 'lib_mountain_climbers',
+          title: 'Mountain Climbers',
+          category: 'Cardio',
+          type: 'timer',
+          duration: 30,
+          reps: 20,
+          notes: 'Keep shoulders over wrists and drive knees rapidly to chest.',
+          image: svgDataUri(
+            '<line x1="16" y1="66" x2="104" y2="66" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="32" cy="34" r="6" stroke="#34d399" stroke-width="3"/>' +
+            '<line x1="38" y1="38" x2="72" y2="46" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<line x1="44" y1="40" x2="38" y2="65" stroke="#f1f5f9" stroke-width="3"/>' +
+            '<path d="M72 46 L56 54 L66 64" stroke="#34d399" stroke-width="3"/>' +
+            '<line x1="72" y1="46" x2="95" y2="65" stroke="#f1f5f9" stroke-width="3"/>'
+          )
+        },
+        {
+          id: 'lib_plank',
+          title: 'Plank',
+          category: 'Core',
+          type: 'timer',
+          duration: 30,
+          reps: 1,
+          notes: 'Brace core, squeeze glutes, and keep a straight line head to heels.',
+          image: svgDataUri(
+            '<line x1="14" y1="64" x2="106" y2="64" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="28" cy="40" r="6" stroke="#34d399" stroke-width="3"/>' +
+            '<line x1="34" y1="42" x2="88" y2="50" stroke="#f1f5f9" stroke-width="4"/>' +
+            '<path d="M40 44 L36 62 L24 62" stroke="#34d399" stroke-width="3"/>' +
+            '<line x1="88" y1="50" x2="96" y2="62" stroke="#f1f5f9" stroke-width="3.5"/>'
+          )
+        },
+        {
+          id: 'lib_pushups',
+          title: 'Push-ups',
+          category: 'Upper',
+          type: 'reps',
+          duration: 30,
+          reps: 15,
+          notes: 'Lower chest close to the floor with elbows at ~45°, then press up.',
+          image: svgDataUri(
+            '<line x1="14" y1="66" x2="106" y2="66" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="28" cy="34" r="6" stroke="#a5b4fc" stroke-width="3"/>' +
+            '<line x1="34" y1="38" x2="88" y2="54" stroke="#f1f5f9" stroke-width="4"/>' +
+            '<line x1="40" y1="40" x2="36" y2="64" stroke="#a5b4fc" stroke-width="3.5"/>' +
+            '<line x1="88" y1="54" x2="96" y2="64" stroke="#f1f5f9" stroke-width="3"/>'
+          )
+        },
+        {
+          id: 'lib_reverse_crunches',
+          title: 'Reverse Crunches',
+          category: 'Core',
+          type: 'reps',
+          duration: 30,
+          reps: 15,
+          notes: 'Curl hips gently off the mat toward your ribs and lower with control.',
+          image: svgDataUri(
+            '<line x1="14" y1="66" x2="106" y2="66" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="26" cy="56" r="5.5" stroke="#a5b4fc" stroke-width="3"/>' +
+            '<line x1="32" y1="60" x2="62" y2="58" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<path d="M62 58 L54 34 L72 34" stroke="#a5b4fc" stroke-width="3.2"/>' +
+            '<path d="M72 44 Q64 28 48 32" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="3 3"/>'
+          )
+        },
+        {
+          id: 'lib_russian_twists',
+          title: 'Russian Twists',
+          category: 'Core',
+          type: 'reps',
+          duration: 30,
+          reps: 20,
+          notes: 'Lean back slightly with chest tall and rotate torso smoothly side to side.',
+          image: svgDataUri(
+            '<line x1="14" y1="66" x2="106" y2="66" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="48" cy="28" r="5.5" stroke="#a5b4fc" stroke-width="3"/>' +
+            '<line x1="50" y1="34" x2="60" y2="58" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<path d="M60 58 L76 46 L94 58" stroke="#f1f5f9" stroke-width="3"/>' +
+            '<path d="M36 44 L66 44" stroke="#a5b4fc" stroke-width="3"/>'
+          )
+        },
+        {
+          id: 'lib_scissor_kicks',
+          title: 'Scissor Kicks',
+          category: 'Core',
+          type: 'timer',
+          duration: 30,
+          reps: 20,
+          notes: 'Keep lower back flat and cross straight legs over and under rhythmically.',
+          image: svgDataUri(
+            '<line x1="14" y1="66" x2="106" y2="66" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="24" cy="54" r="5.5" stroke="#34d399" stroke-width="3"/>' +
+            '<line x1="30" y1="58" x2="58" y2="58" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<path d="M58 58 L94 40 M58 58 L92 56" stroke="#34d399" stroke-width="3"/>' +
+            '<path d="M78 36 Q84 48 78 60" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="3 3"/>'
+          )
+        },
+        {
+          id: 'lib_seal_jacks',
+          title: 'Seal Jacks',
+          category: 'Cardio',
+          type: 'timer',
+          duration: 30,
+          reps: 20,
+          notes: 'Open arms wide to the sides as feet hop out, then clap in front.',
+          image: svgDataUri(
+            '<circle cx="60" cy="18" r="6.5" stroke="#34d399" stroke-width="3"/>' +
+            '<line x1="60" y1="25" x2="60" y2="48" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<line x1="32" y1="34" x2="88" y2="34" stroke="#34d399" stroke-width="3"/>' +
+            '<path d="M60 48 L43 68 M60 48 L77 68" stroke="#f1f5f9" stroke-width="3.5"/>'
+          )
+        },
+        {
+          id: 'lib_seated_abs_cw',
+          title: 'Seated Abs Clockwise Circles',
+          category: 'Core',
+          type: 'timer',
+          duration: 30,
+          reps: 10,
+          notes: 'Lean back slightly and trace smooth clockwise circles with straight legs.',
+          image: svgDataUri(
+            '<line x1="14" y1="66" x2="106" y2="66" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="38" cy="34" r="5.5" stroke="#34d399" stroke-width="3"/>' +
+            '<line x1="40" y1="40" x2="56" y2="62" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<line x1="56" y1="62" x2="86" y2="46" stroke="#34d399" stroke-width="3"/>' +
+            '<circle cx="88" cy="40" r="10" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="3 3"/>' +
+            '<path d="M94 31 L98 36 L91 37" stroke="#94a3b8" stroke-width="1.8"/>'
+          )
+        },
+        {
+          id: 'lib_seated_abs_ccw',
+          title: 'Seated Abs Counterclockwise Circles',
+          category: 'Core',
+          type: 'timer',
+          duration: 30,
+          reps: 10,
+          notes: 'Lean back slightly and trace smooth counterclockwise circles with straight legs.',
+          image: svgDataUri(
+            '<line x1="14" y1="66" x2="106" y2="66" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="38" cy="34" r="5.5" stroke="#34d399" stroke-width="3"/>' +
+            '<line x1="40" y1="40" x2="56" y2="62" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<line x1="56" y1="62" x2="86" y2="46" stroke="#34d399" stroke-width="3"/>' +
+            '<circle cx="88" cy="40" r="10" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="3 3"/>' +
+            '<path d="M82 31 L78 36 L85 37" stroke="#94a3b8" stroke-width="1.8"/>'
+          )
+        },
+        {
+          id: 'lib_shadowboxing',
+          title: 'Shadowboxing',
+          category: 'Cardio',
+          type: 'timer',
+          duration: 45,
+          reps: 1,
+          notes: 'Stay light on your feet, keep your guard up, and throw crisp jabs and crosses.',
+          image: svgDataUri(
+            '<line x1="16" y1="68" x2="104" y2="68" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="52" cy="18" r="6" stroke="#34d399" stroke-width="3"/>' +
+            '<line x1="52" y1="24" x2="50" y2="46" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<line x1="52" y1="30" x2="88" y2="28" stroke="#34d399" stroke-width="3.2"/>' +
+            '<path d="M50 46 L40 66 M50 46 L64 66" stroke="#f1f5f9" stroke-width="3.2"/>'
+          )
+        },
+        {
+          id: 'lib_side_plank',
+          title: 'Side Plank',
+          category: 'Core',
+          type: 'timer',
+          duration: 30,
+          reps: 1,
+          notes: 'Lift hips high and keep shoulder stacked directly over elbow.',
+          image: svgDataUri(
+            '<line x1="14" y1="66" x2="106" y2="66" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="30" cy="34" r="6" stroke="#34d399" stroke-width="3"/>' +
+            '<line x1="36" y1="38" x2="86" y2="60" stroke="#f1f5f9" stroke-width="4"/>' +
+            '<path d="M42 40 L34 64 L22 64" stroke="#34d399" stroke-width="3"/>' +
+            '<line x1="48" y1="43" x2="54" y2="20" stroke="#a5b4fc" stroke-width="2.5"/>'
+          )
+        },
+        {
+          id: 'lib_single_leg_hops',
+          title: 'Single-Leg Hops',
+          category: 'Lower',
+          type: 'timer',
+          duration: 30,
+          reps: 15,
+          notes: 'Hop softly on one foot with a slight knee bend; switch legs halfway.',
+          image: svgDataUri(
+            '<line x1="16" y1="68" x2="104" y2="68" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="60" cy="18" r="6" stroke="#34d399" stroke-width="3"/>' +
+            '<line x1="60" y1="24" x2="60" y2="44" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<line x1="60" y1="44" x2="58" y2="66" stroke="#f1f5f9" stroke-width="3.2"/>' +
+            '<path d="M60 44 L74 52 L68 58" stroke="#34d399" stroke-width="3"/>' +
+            '<path d="M36 48 L36 30 M32 36 L36 30 L40 36" stroke="#94a3b8" stroke-width="1.8"/>'
+          )
+        },
+        {
+          id: 'lib_situp_twist',
+          title: 'Sit-Up Twist',
+          category: 'Core',
+          type: 'reps',
+          duration: 30,
+          reps: 16,
+          notes: 'Sit all the way up and rotate opposite elbow toward the knee each rep.',
+          image: svgDataUri(
+            '<line x1="14" y1="66" x2="106" y2="66" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="48" cy="28" r="5.5" stroke="#a5b4fc" stroke-width="3"/>' +
+            '<line x1="48" y1="34" x2="56" y2="60" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<path d="M56 60 L72 40 L90 62" stroke="#f1f5f9" stroke-width="3.2"/>' +
+            '<path d="M44 38 L66 42" stroke="#a5b4fc" stroke-width="2.8"/>'
+          )
+        },
+        {
+          id: 'lib_skater_jumps',
+          title: 'Skater Jumps (Lateral Hops)',
+          category: 'Cardio',
+          type: 'timer',
+          duration: 30,
+          reps: 16,
+          notes: 'Bound sideways from one leg to the other and sweep the back leg behind.',
+          image: svgDataUri(
+            '<line x1="14" y1="68" x2="106" y2="68" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="64" cy="24" r="6" stroke="#34d399" stroke-width="3"/>' +
+            '<line x1="62" y1="30" x2="56" y2="48" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<path d="M56 48 L64 66" stroke="#f1f5f9" stroke-width="3.2"/>' +
+            '<path d="M56 48 L36 60" stroke="#34d399" stroke-width="3"/>' +
+            '<path d="M24 38 Q56 18 88 38" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="4 3"/>'
+          )
+        },
+        {
+          id: 'lib_skipping_rope',
+          title: 'Skipping Rope',
+          category: 'Cardio',
+          type: 'timer',
+          duration: 60,
+          reps: 50,
+          notes: 'Stay light on the balls of your feet and turn from the wrists.',
+          image: svgDataUri(
+            '<circle cx="60" cy="20" r="6.5" stroke="#34d399" stroke-width="3"/>' +
+            '<line x1="60" y1="27" x2="60" y2="48" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<path d="M60 34 L45 42 M60 34 L75 42" stroke="#f1f5f9" stroke-width="3"/>' +
+            '<path d="M60 48 L52 63 M60 48 L68 63" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<path d="M45 42 C24 58 24 72 60 72 C96 72 96 58 75 42" stroke="#34d399" stroke-width="2.2" stroke-dasharray="4 3"/>'
+          )
+        },
+        {
+          id: 'lib_speed_skaters',
+          title: 'Speed Skaters',
+          category: 'Cardio',
+          type: 'timer',
+          duration: 30,
+          reps: 20,
+          notes: 'Stay low and push laterally side to side with strong arm swings.',
+          image: svgDataUri(
+            '<line x1="14" y1="68" x2="106" y2="68" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="54" cy="26" r="6" stroke="#34d399" stroke-width="3"/>' +
+            '<line x1="56" y1="32" x2="62" y2="48" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<path d="M56 36 L40 44 M56 36 L76 32" stroke="#34d399" stroke-width="2.8"/>' +
+            '<path d="M62 48 L54 66 M62 48 L84 58" stroke="#f1f5f9" stroke-width="3.2"/>'
+          )
+        },
+        {
+          id: 'lib_split_jumps',
+          title: 'Split Jumps',
+          category: 'Lower',
+          type: 'reps',
+          duration: 30,
+          reps: 12,
+          notes: 'Drive straight up from a split stance and land softly on both feet.',
+          image: svgDataUri(
+            '<line x1="14" y1="68" x2="106" y2="68" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="60" cy="16" r="6" stroke="#a5b4fc" stroke-width="3"/>' +
+            '<line x1="60" y1="22" x2="60" y2="42" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<path d="M60 42 L42 60 M60 42 L78 60" stroke="#a5b4fc" stroke-width="3.2"/>' +
+            '<path d="M28 40 L28 20 M24 26 L28 20 L32 26" stroke="#34d399" stroke-width="1.8"/>'
+          )
+        },
+        {
+          id: 'lib_sprawl',
+          title: 'Sprawl',
+          category: 'Cardio',
+          type: 'reps',
+          duration: 30,
+          reps: 12,
+          notes: 'Kick feet back rapidly into a strong plank, snap back up, and stand tall.',
+          image: svgDataUri(
+            '<line x1="14" y1="66" x2="106" y2="66" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="30" cy="34" r="6" stroke="#34d399" stroke-width="3"/>' +
+            '<line x1="36" y1="38" x2="88" y2="56" stroke="#f1f5f9" stroke-width="4"/>' +
+            '<line x1="40" y1="40" x2="36" y2="64" stroke="#34d399" stroke-width="3"/>' +
+            '<path d="M74 36 L94 46" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="3 3"/>'
+          )
+        },
+        {
+          id: 'lib_squat_jumps',
+          title: 'Squat Jumps',
+          category: 'Lower',
+          type: 'reps',
+          duration: 30,
+          reps: 12,
+          notes: 'Drop into a squat and explode upward, landing quietly back into the squat.',
+          image: svgDataUri(
+            '<line x1="18" y1="68" x2="102" y2="68" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="60" cy="18" r="6" stroke="#a5b4fc" stroke-width="3"/>' +
+            '<line x1="60" y1="24" x2="60" y2="42" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<path d="M60 30 L46 20 M60 30 L74 20" stroke="#a5b4fc" stroke-width="3"/>' +
+            '<path d="M60 42 L48 56 M60 42 L72 56" stroke="#f1f5f9" stroke-width="3.2"/>' +
+            '<path d="M28 52 L28 24 M24 30 L28 24 L32 30" stroke="#34d399" stroke-width="1.8"/>'
+          )
+        },
+        {
+          id: 'lib_squats',
+          title: 'Squats',
+          category: 'Lower',
+          type: 'reps',
+          duration: 30,
+          reps: 15,
+          notes: 'Sit hips back and down, keeping chest proud and heels flat.',
+          image: svgDataUri(
+            '<line x1="20" y1="68" x2="100" y2="68" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="54" cy="20" r="6.5" stroke="#a5b4fc" stroke-width="3"/>' +
+            '<line x1="56" y1="27" x2="48" y2="48" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<line x1="54" y1="32" x2="78" y2="34" stroke="#a5b4fc" stroke-width="3"/>' +
+            '<path d="M48 48 L68 50 L62 67" stroke="#f1f5f9" stroke-width="3.5"/>'
+          )
+        },
+        {
+          id: 'lib_star_jumps',
+          title: 'Star Jumps',
+          category: 'Cardio',
+          type: 'reps',
+          duration: 30,
+          reps: 12,
+          notes: 'Jump wide into a star shape with arms and legs spread, then land softly.',
+          image: svgDataUri(
+            '<circle cx="60" cy="18" r="6.5" stroke="#34d399" stroke-width="3"/>' +
+            '<line x1="60" y1="25" x2="60" y2="46" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<path d="M60 32 L34 18 M60 32 L86 18" stroke="#34d399" stroke-width="3.2"/>' +
+            '<path d="M60 46 L36 66 M60 46 L84 66" stroke="#34d399" stroke-width="3.2"/>'
+          )
+        },
+        {
+          id: 'lib_superman',
+          title: 'Superman',
+          category: 'Core',
+          type: 'reps',
+          duration: 30,
+          reps: 10,
+          notes: 'Lift chest, arms, and thighs together; pause briefly at the top.',
+          image: svgDataUri(
+            '<line x1="14" y1="66" x2="106" y2="66" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="36" cy="44" r="5.5" stroke="#a5b4fc" stroke-width="3"/>' +
+            '<path d="M20 34 L38 48 Q60 64 82 50 L100 38" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<path d="M60 44 L60 32" stroke="#34d399" stroke-width="2" stroke-dasharray="2 3"/>'
+          )
+        },
+        {
+          id: 'lib_toe_touches',
+          title: 'Toe Touches',
+          category: 'Core',
+          type: 'reps',
+          duration: 30,
+          reps: 16,
+          notes: 'Extend legs straight up and reach fingertips toward your toes each crunch.',
+          image: svgDataUri(
+            '<line x1="14" y1="66" x2="106" y2="66" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="36" cy="44" r="5.5" stroke="#a5b4fc" stroke-width="3"/>' +
+            '<line x1="40" y1="48" x2="62" y2="60" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<line x1="62" y1="60" x2="64" y2="20" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<line x1="40" y1="46" x2="62" y2="22" stroke="#a5b4fc" stroke-width="3"/>'
+          )
+        },
+        {
+          id: 'lib_tuck_jumps',
+          title: 'Tuck Jumps',
+          category: 'Cardio',
+          type: 'reps',
+          duration: 30,
+          reps: 10,
+          notes: 'Jump high and tuck knees up toward your chest before extending to land.',
+          image: svgDataUri(
+            '<line x1="18" y1="68" x2="102" y2="68" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="60" cy="18" r="6" stroke="#34d399" stroke-width="3"/>' +
+            '<line x1="60" y1="24" x2="58" y2="40" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<path d="M58 40 L74 36 L66 50" stroke="#34d399" stroke-width="3.2"/>' +
+            '<path d="M58 40 L44 36 L50 50" stroke="#f1f5f9" stroke-width="3.2"/>'
+          )
+        },
+        {
+          id: 'lib_v_ups',
+          title: 'V-Ups (or Tuck-Ups)',
+          category: 'Core',
+          type: 'reps',
+          duration: 30,
+          reps: 12,
+          notes: 'Fold torso and straight legs up together into a crisp V-shape at the top.',
+          image: svgDataUri(
+            '<line x1="14" y1="66" x2="106" y2="66" stroke="#475569" stroke-width="2"/>' +
+            '<circle cx="42" cy="30" r="5.5" stroke="#a5b4fc" stroke-width="3"/>' +
+            '<path d="M44 36 L60 62 L84 26" stroke="#f1f5f9" stroke-width="3.5"/>' +
+            '<line x1="46" y1="40" x2="80" y2="28" stroke="#a5b4fc" stroke-width="2.8"/>'
+          )
         }
-      }
+      ];
 
-      function safeSetStorage(key, value) {
-        memoryStore[key] = value;
-        try {
-          window.localStorage.setItem(key, value);
-          return true;
-        } catch (e) {
-          return false;
-        }
-      }
+      let libraryCategory = 'All';
+      let librarySearch = '';
 
-      function byId(id) {
-        return document.getElementById(id);
-      }
+      /* =======================================================================
+         2. APP STATE
+         ======================================================================= */
+      let routines = [];
+      let settings = { ...DEFAULT_SETTINGS };
+      let historyLog = [];
+      let editingRoutineId = null;
+      let draftSteps = [];
+      let expandedStepIds = new Set();
+      let activeRoutine = null;
+      let currentStepIndex = 0;
+      let runnerPhase = 'step';
+      let timeRemaining = 0;
+      let timerRunning = false;
+      let timerHandle = null;
+      let runStartTime = 0;
+      let confirmHandler = null;
+      let selectedStampId = null;
+      let importMode = 'merge';
+      let toastTimer = null;
+      let audioCtx = null;
+
+      /* =======================================================================
+         3. UTILITIES, AUDIO & IMAGE COMPRESSION
+         ======================================================================= */
+      function byId(id) { return document.getElementById(id); }
 
       function onClick(id, handler) {
         const el = byId(id);
         if (el) el.addEventListener('click', handler);
       }
 
-      /* =======================================================================
-         2. APP STATE
-         ======================================================================= */
-      let routines = [];
-      let historyLog = [];
-      let settings = { ...DEFAULT_SETTINGS };
-      let editingRoutineId = null;
-      let draftSteps = [];
-      let expandedStepIds = new Set();
-      let selectedStampId = null;
-      let importMode = 'merge';
-      let confirmHandler = null;
-
-      let activeRoutine = null;
-      let currentStepIndex = 0;
-      let runnerPhase = 'idle';
-      let timeRemaining = 0;
-      let timerRunning = false;
-      let timerHandle = null;
-      let runStartTime = 0;
-      let audioCtx = null;
-
-      /* =======================================================================
-         3. UTILITIES & AUDIO
-         ======================================================================= */
       function uid() {
-        return 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+        return 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
       }
 
       function escapeHtml(str) {
-        return String(str == null ? '' : str).replace(/[&<>"']/g, (ch) => ({
-          '&': '&amp;',
-          '<': '&lt;',
-          '>': '&gt;',
-          '"': '&quot;',
-          "'": '&#39;'
-        }[ch]));
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
       }
 
-      function formatMMSS(totalSeconds) {
-        const sec = Math.max(0, Math.round(Number(totalSeconds) || 0));
-        const m = Math.floor(sec / 60);
-        const s = sec % 60;
-        return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
-      }
-
-      function formatStampParts(isoString) {
-        try {
-          const d = new Date(isoString);
-          if (isNaN(d.getTime())) {
-            return { date: String(isoString || ''), time: '' };
-          }
-          const day = String(d.getDate()).padStart(2, '0');
-          const month = d.toLocaleDateString(undefined, { month: 'short' }).toUpperCase();
-          const year = d.getFullYear();
-          const hours = String(d.getHours()).padStart(2, '0');
-          const mins = String(d.getMinutes()).padStart(2, '0');
-          return {
-            date: `${day} ${month} ${year}`,
-            time: `${hours}:${mins}`
-          };
-        } catch (e) {
-          return { date: String(isoString || ''), time: '' };
-        }
-      }
-
-      function hashStampSeed(str) {
-        let hash = 0;
-        const s = String(str || '');
-        for (let i = 0; i < s.length; i += 1) {
-          hash = ((hash << 5) - hash + s.charCodeAt(i)) | 0;
-        }
-        return Math.abs(hash);
+      function formatMMSS(totalSec) {
+        const s = Math.max(0, Math.round(Number(totalSec) || 0));
+        const m = Math.floor(s / 60);
+        const rem = s % 60;
+        return `${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
       }
 
       function estimateRoutineSeconds(routine) {
         if (!routine || !Array.isArray(routine.steps)) return 0;
-        let total = settings.readyEnabled ? (parseInt(settings.readySeconds, 10) || 0) : 0;
-        routine.steps.forEach((step) => {
-          if (step.type === 'reps') {
-            total += Math.max(15, (parseInt(step.reps, 10) || 10) * 2);
-          } else {
-            total += Math.max(5, parseInt(step.duration, 10) || 30);
-          }
-        });
-        return total;
+        return routine.steps.reduce((acc, s) => acc + (s.type === 'reps' ? 30 : Math.max(1, parseInt(s.duration, 10) || 30)), 0);
+      }
+
+      function hashStampSeed(str) {
+        let h = 0;
+        for (let i = 0; i < str.length; i += 1) h = ((h << 5) - h + str.charCodeAt(i)) | 0;
+        return Math.abs(h);
+      }
+
+      function formatStampParts(iso) {
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return { date: '—', time: '' };
+        const date = d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+        const time = d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+        return { date, time };
+      }
+
+      function safeGetStorage(key) {
+        try { return localStorage.getItem(key); } catch (e) { return null; }
+      }
+
+      function safeSetStorage(key, val) {
+        try { localStorage.setItem(key, val); return true; } catch (e) { return false; }
       }
 
       function showView(viewId) {
@@ -1888,58 +2966,72 @@
         if (!el) return;
         el.textContent = msg;
         el.classList.add('show');
-        clearTimeout(el._timer);
-        el._timer = setTimeout(() => el.classList.remove('show'), 2200);
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
       }
 
       function ensureAudioContext() {
         try {
-          if (!audioCtx) {
-            const Ctx = window.AudioContext || window.webkitAudioContext;
-            if (Ctx) audioCtx = new Ctx();
-          }
-          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
           return audioCtx;
         } catch (e) {
           return null;
         }
       }
 
-      function playTone(freq, delay, duration, type, volume) {
+      function playTone(freq, dur, vol = 0.09, delay = 0) {
         if (!settings.soundEnabled) return;
         const ctx = ensureAudioContext();
         if (!ctx) return;
         try {
-          const now = ctx.currentTime + delay;
+          const startAt = ctx.currentTime + delay;
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
-          osc.type = type || 'sine';
-          osc.frequency.setValueAtTime(freq, now);
-          gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.exponentialRampToValueAtTime(volume || 0.16, now + 0.015);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, startAt);
+
+          // Gentle envelope: quick soft fade-in, smooth exponential fade-out
+          gain.gain.setValueAtTime(0.0001, startAt);
+          gain.gain.linearRampToValueAtTime(vol, startAt + Math.min(0.015, dur * 0.25));
+          gain.gain.exponentialRampToValueAtTime(0.0001, startAt + dur);
+
           osc.connect(gain);
           gain.connect(ctx.destination);
-          osc.start(now);
-          osc.stop(now + duration + 0.03);
+          osc.start(startAt);
+          osc.stop(startAt + dur + 0.02);
         } catch (e) {}
       }
 
-      function buzz(pattern) {
-        if (!settings.vibrateEnabled) return;
-        try {
-          if (navigator.vibrate) navigator.vibrate(pattern);
-        } catch (e) {}
+      function buzz(ms) {
+        if (settings.vibrateEnabled && navigator.vibrate) {
+          try { navigator.vibrate(ms); } catch (e) {}
+        }
       }
 
-      function cueTick() { playTone(880, 0, 0.1, 'sine', 0.13); buzz(25); }
-      function cueStepTransition() { playTone(587.33, 0, 0.18, 'triangle', 0.18); playTone(880, 0.11, 0.28, 'triangle', 0.18); buzz([70, 40, 70]); }
-      function cueRestStart() { playTone(440, 0, 0.22, 'sine', 0.16); playTone(554.37, 0.12, 0.28, 'sine', 0.14); buzz(60); }
+      function cueTick() {
+        playTone(520, 0.06, 0.06);
+      }
+
+      function cueStepTransition() {
+        playTone(440, 0.14, 0.09, 0);
+        playTone(554.37, 0.18, 0.08, 0.08);
+        buzz(35);
+      }
+
+      function cueRestStart() {
+        playTone(392.0, 0.18, 0.08, 0);
+        buzz(30);
+      }
+
       function cueComplete() {
-        playTone(523.25, 0, 0.45, 'triangle', 0.18);
-        playTone(659.25, 0.1, 0.45, 'triangle', 0.18);
-        playTone(783.99, 0.2, 0.55, 'triangle', 0.2);
-        buzz([100, 50, 100, 50, 180]);
+        // Soft, mellow C5–E5–G5 major arpeggio fading out cleanly
+        playTone(523.25, 0.28, 0.09, 0);
+        playTone(659.25, 0.3, 0.09, 0.12);
+        playTone(783.99, 0.45, 0.1, 0.24);
+        buzz([50, 40, 80]);
       }
 
       function compressImage(file, maxDim, quality) {
@@ -1950,17 +3042,12 @@
             const img = new Image();
             img.onerror = () => reject(new Error('img_failed'));
             img.onload = () => {
-              let w = img.width;
-              let h = img.height;
-              const limit = maxDim || 480;
-              if (w > limit || h > limit) {
-                if (w >= h) { h = Math.round((h * limit) / w); w = limit; }
-                else { w = Math.round((w * limit) / h); h = limit; }
-              }
+              const scale = Math.min(1, (maxDim || 480) / Math.max(img.width, img.height));
               const canvas = document.createElement('canvas');
-              canvas.width = w;
-              canvas.height = h;
-              canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+              canvas.width = Math.max(1, Math.round(img.width * scale));
+              canvas.height = Math.max(1, Math.round(img.height * scale));
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
               resolve(canvas.toDataURL('image/jpeg', quality || 0.72));
             };
             img.src = reader.result;
@@ -2206,7 +3293,7 @@
 
         const inks = ['ink-emerald', 'ink-sky', 'ink-amber', 'ink-rose', 'ink-indigo', 'ink-teal'];
         const shapes = ['shape-circle', 'shape-ticket', 'shape-pill', ''];
-        const kickers = ['COMPLETED', 'VERIFIED', 'LOGGED', 'STAMPED'];
+        const kickers = ['COMPLETED', 'VERIFIED', 'LOGGED', 'COMPLETED'];
 
         historyLog.forEach((stamp, idx) => {
           const seed = hashStampSeed(`${stamp.id}_${stamp.routineTitle}_${idx}`);
@@ -2288,81 +3375,154 @@
           const icon = step.type === 'reps' ? '🔁' : (step.type === 'rest' ? '🥤' : '⏱️');
           const label = (step.title || '').trim() || (step.type === 'rest' ? 'Rest' : `Step ${idx + 1}`);
           const meta = step.type === 'reps' ? `${step.reps} reps` : formatMMSS(step.duration);
+          const mins = Math.floor((parseInt(step.duration, 10) || 0) / 60);
+          const secs = (parseInt(step.duration, 10) || 0) % 60;
+          const isFirst = idx === 0;
+          const isLast = idx === draftSteps.length - 1;
 
-          const totalSec = Math.max(0, parseInt(step.duration, 10) || 0);
-          const mins = Math.floor(totalSec / 60);
-          const secs = totalSec % 60;
+          const trashSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>`;
 
-          const metricInputsHtml = step.type === 'reps'
-            ? `<div>
-                 <label class="field-label">Target Reps</label>
-                 <input class="num-input" type="number" min="1" max="999" data-idx="${idx}" data-field="reps" value="${step.reps}" />
-               </div>`
-            : `<div class="two-col">
-                 <div>
-                   <label class="field-label">Minutes</label>
-                   <input class="num-input" type="number" min="0" max="59" data-idx="${idx}" data-field="durMin" value="${mins}" />
-                 </div>
-                 <div>
-                   <label class="field-label">Seconds</label>
-                   <input class="num-input" type="number" min="0" max="59" data-idx="${idx}" data-field="durSec" value="${secs}" />
-                 </div>
-               </div>`;
+          const valueFieldsHtml = step.type === 'reps'
+            ? `
+                <div>
+                  <label class="field-label">Target Reps</label>
+                  <input class="num-input" type="number" min="1" data-idx="${idx}" data-field="reps" value="${escapeHtml(step.reps)}" />
+                </div>
+              `
+            : `
+                <div class="two-col">
+                  <div>
+                    <label class="field-label">Minutes</label>
+                    <input class="num-input" type="number" min="0" data-idx="${idx}" data-field="durMin" value="${mins}" />
+                  </div>
+                  <div>
+                    <label class="field-label">Seconds</label>
+                    <input class="num-input" type="number" min="0" max="59" data-idx="${idx}" data-field="durSec" value="${secs}" />
+                  </div>
+                </div>
+              `;
 
           const imageHtml = step.image
-            ? `<div class="img-thumb-wrap"><img src="${step.image}" alt="Step preview" /></div>
-               <button type="button" class="btn btn-secondary btn-sm" data-step-act="pick-img" data-idx="${idx}">Change</button>
-               <button type="button" class="btn btn-secondary btn-sm" data-step-act="rm-img" data-idx="${idx}" style="color: var(--rose);">Remove</button>`
+            ? `
+                <div class="img-thumb-wrap"><img src="${step.image}" alt="Step preview" /></div>
+                <button type="button" class="btn btn-secondary btn-sm" data-step-act="pick-img" data-idx="${idx}">Change</button>
+                <button type="button" class="btn btn-danger btn-sm" data-step-act="rm-img" data-idx="${idx}">Remove</button>
+              `
             : `<button type="button" class="btn btn-secondary btn-sm" data-step-act="pick-img" data-idx="${idx}">+ Upload Image</button>`;
 
           card.innerHTML = `
-            <div class="step-card-top" data-step-toggle-idx="${idx}" role="button" tabindex="0" aria-expanded="${isExpanded ? 'true' : 'false'}" aria-label="${isExpanded ? 'Collapse' : 'Expand'} step ${idx + 1}: ${escapeHtml(label)}">
+            <div class="step-card-top" data-step-toggle-idx="${idx}" role="button" tabindex="0" aria-expanded="${isExpanded}">
               <div class="step-compact-summary">
                 <span class="step-compact-title">#${idx + 1} ${icon} ${escapeHtml(label)}</span>
                 <span class="step-compact-meta ${step.type}">${meta}</span>
               </div>
               <div class="step-card-actions">
-                <button type="button" class="mini-btn" data-step-act="up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''} aria-label="Move up">↑</button>
-                <button type="button" class="mini-btn" data-step-act="down" data-idx="${idx}" ${idx === draftSteps.length - 1 ? 'disabled' : ''} aria-label="Move down">↓</button>
-                <button type="button" class="mini-btn" data-step-act="del" data-idx="${idx}" style="color: var(--rose);" aria-label="Delete step" title="Delete step">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <polyline points="3 6 5 6 21 6"></polyline>
-                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-                    <path d="M10 11v6"></path>
-                    <path d="M14 11v6"></path>
-                    <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
-                  </svg>
-                </button>
+                <button type="button" class="mini-btn" data-step-act="up" data-idx="${idx}" ${isFirst ? 'disabled' : ''} aria-label="Move step up">↑</button>
+                <button type="button" class="mini-btn" data-step-act="down" data-idx="${idx}" ${isLast ? 'disabled' : ''} aria-label="Move step down">↓</button>
+                <button type="button" class="mini-btn" data-step-act="del" data-idx="${idx}" style="color: var(--rose);" aria-label="Delete step" title="Delete step">${trashSvg}</button>
               </div>
             </div>
-
             <div class="step-body">
-              <div class="segmented" role="group" aria-label="Step type">
-                <button type="button" class="seg-btn timer ${step.type === 'timer' ? 'active' : ''}" data-step-type="timer" data-idx="${idx}">Timer</button>
-                <button type="button" class="seg-btn reps ${step.type === 'reps' ? 'active' : ''}" data-step-type="reps" data-idx="${idx}">Reps</button>
-                <button type="button" class="seg-btn rest ${step.type === 'rest' ? 'active' : ''}" data-step-type="rest" data-idx="${idx}">🥤 Rest</button>
+              <div class="segmented">
+                <button type="button" class="seg-btn timer${step.type === 'timer' ? ' active' : ''}" data-step-type="timer" data-idx="${idx}">Timer</button>
+                <button type="button" class="seg-btn reps${step.type === 'reps' ? ' active' : ''}" data-step-type="reps" data-idx="${idx}">Reps</button>
+                <button type="button" class="seg-btn rest${step.type === 'rest' ? ' active' : ''}" data-step-type="rest" data-idx="${idx}">🥤 Rest</button>
               </div>
-
               <div>
                 <label class="field-label">Step Title</label>
-                <input class="text-input" type="text" data-idx="${idx}" data-field="title" value="${escapeHtml(step.title)}" placeholder="${step.type === 'rest' ? 'Rest' : 'e.g. Plank'}" />
+                <input class="text-input" type="text" data-idx="${idx}" data-field="title" value="${escapeHtml(step.title)}" placeholder="${step.type === 'rest' ? 'Rest' : 'Step name'}" />
               </div>
-
-              ${metricInputsHtml}
-
+              ${valueFieldsHtml}
               <div>
                 <label class="field-label">Step Notes (optional)</label>
-                <textarea class="notes-input" rows="2" data-idx="${idx}" data-field="notes" placeholder="Optional form cues or reminders...">${escapeHtml(step.notes || '')}</textarea>
+                <textarea class="notes-input" rows="2" data-idx="${idx}" data-field="notes" placeholder="Optional form cues or reminders...">${escapeHtml(step.notes)}</textarea>
               </div>
-
               <div class="step-image-row">
-                <input type="file" accept="image/*" class="hidden" data-file-idx="${idx}" />
                 ${imageHtml}
+                <input type="file" accept="image/*" class="hidden" data-file-idx="${idx}" />
               </div>
             </div>
           `;
           container.appendChild(card);
         });
+      }
+
+      function openLibraryModal() {
+        libraryCategory = 'All';
+        librarySearch = '';
+        const searchEl = byId('input-library-search');
+        if (searchEl) searchEl.value = '';
+        document.querySelectorAll('#library-filters .preset-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.libCat === 'All');
+        });
+        renderLibraryGrid();
+        const modal = byId('modal-library');
+        if (modal) modal.classList.add('open');
+      }
+
+      function closeLibraryModal() {
+        const modal = byId('modal-library');
+        if (modal) modal.classList.remove('open');
+      }
+
+      function renderLibraryGrid() {
+        const grid = byId('library-grid');
+        if (!grid) return;
+        const q = librarySearch.trim().toLowerCase();
+        const items = EXERCISE_LIBRARY.filter((item) => {
+          const catMatch = libraryCategory === 'All' || item.category === libraryCategory;
+          const qMatch = !q || item.title.toLowerCase().includes(q) || item.category.toLowerCase().includes(q) || item.notes.toLowerCase().includes(q);
+          return catMatch && qMatch;
+        });
+
+        if (!items.length) {
+          grid.innerHTML = '<div class="library-empty">No matching exercises found.</div>';
+          return;
+        }
+
+        grid.innerHTML = items.map((item) => {
+          const metaLabel = item.type === 'reps' ? `${item.reps} reps` : formatMMSS(item.duration);
+          const badgeClass = item.type === 'reps' ? 'badge-indigo' : 'badge-emerald';
+          return `
+            <button type="button" class="library-card" data-lib-id="${escapeHtml(item.id)}" aria-label="Add ${escapeHtml(item.title)}">
+              <div class="library-card-thumb">
+                <img src="${item.image}" alt="${escapeHtml(item.title)} illustration" />
+              </div>
+              <div class="library-card-title">${escapeHtml(item.title)}</div>
+              <div class="library-card-meta">
+                <span class="badge badge-muted">${escapeHtml(item.category)}</span>
+                <span class="badge ${badgeClass}">${metaLabel}</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function insertLibraryItem(itemId) {
+        const preset = EXERCISE_LIBRARY.find((x) => x.id === itemId);
+        if (!preset) return;
+        const autoRestSec = settings.autoRestByDefault ? (parseInt(settings.defaultRestSeconds, 10) || 30) : 0;
+        const lastStep = draftSteps[draftSteps.length - 1];
+
+        if (preset.type !== 'rest' && autoRestSec > 0 && lastStep && lastStep.type !== 'rest') {
+          draftSteps.push(normalizeStep({ type: 'rest', title: 'Rest', duration: autoRestSec, reps: 1 }, draftSteps.length));
+        }
+
+        const newStep = normalizeStep({
+          type: preset.type,
+          title: preset.title,
+          duration: preset.duration,
+          reps: preset.reps,
+          notes: preset.notes,
+          image: preset.image
+        }, draftSteps.length);
+
+        draftSteps.push(newStep);
+        expandedStepIds = new Set([newStep.id]);
+        renderEditorSteps();
+        closeLibraryModal();
+        showToast(`Added ${preset.title}`);
+        setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 30);
       }
 
       function saveEditor() {
@@ -2965,6 +4125,39 @@
             setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 30);
           });
         });
+
+        onClick('btn-open-library', openLibraryModal);
+        onClick('btn-close-library', closeLibraryModal);
+        onClick('modal-library', (e) => { if (e.target.id === 'modal-library') closeLibraryModal(); });
+
+        const libSearchEl = byId('input-library-search');
+        if (libSearchEl) {
+          libSearchEl.addEventListener('input', (e) => {
+            librarySearch = e.target.value;
+            renderLibraryGrid();
+          });
+        }
+
+        const libFiltersEl = byId('library-filters');
+        if (libFiltersEl) {
+          libFiltersEl.addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-lib-cat]');
+            if (!btn) return;
+            libraryCategory = btn.dataset.libCat || 'All';
+            libFiltersEl.querySelectorAll('.preset-btn').forEach((b) => {
+              b.classList.toggle('active', b === btn);
+            });
+            renderLibraryGrid();
+          });
+        }
+
+        const libGridEl = byId('library-grid');
+        if (libGridEl) {
+          libGridEl.addEventListener('click', (e) => {
+            const card = e.target.closest('button[data-lib-id]');
+            if (card) insertLibraryItem(card.dataset.libId);
+          });
+        }
 
         const stepsListEl = byId('editor-steps-list');
         if (stepsListEl) {

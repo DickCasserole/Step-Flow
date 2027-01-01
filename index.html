@@ -297,8 +297,9 @@
       border-color: var(--emerald);
     }
 
+    textarea,
     .notes-input {
-      resize: vertical;
+      resize: none;
       font-size: 0.85rem;
     }
 
@@ -707,28 +708,53 @@
       overflow: hidden;
       border: 1px solid var(--border);
       background: var(--bg-deep);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px;
     }
 
     .img-thumb-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
+      width: auto;
+      max-width: 100%;
+      height: auto;
+      max-height: 100%;
+      object-fit: contain;
       display: block;
+      margin: 0 auto;
+    }
+    .runner-image-wrap {
+      width: 100%;
+      max-width: 300px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--bg-deep);
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: zoom-in;
     }
 
-    .add-step-bar {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+    .runner-image-wrap img {
+      width: auto;
+      max-width: 100%;
+      height: auto;
+      max-height: 220px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+      border-radius: 8px;
     }
 
     /* =========================================================================
-       7. ACTIVE RUNNER & COMPLETION VIEW
+       6.5 ACTIVE RUNNER VIEW (#view-runner)
        ========================================================================= */
     .progress-track {
       width: 100%;
-      height: 5px;
-      background: var(--bg-deep);
+      height: 4px;
+      background: rgba(148, 163, 184, 0.14);
       overflow: hidden;
     }
 
@@ -746,81 +772,78 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 20px 18px;
+      padding: 20px 18px 18px;
       gap: 14px;
+      width: 100%;
     }
 
     .runner-step-title {
-      font-size: 1.65rem;
-      font-weight: 900;
+      font-size: clamp(1.55rem, 6vw, 2rem);
+      font-weight: 800;
       letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: var(--text);
+      text-align: center;
+      word-break: break-word;
     }
 
     .runner-notes-pill {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px 14px;
       max-width: 100%;
-    }
-
-    .runner-image-wrap {
-      width: 100%;
-      max-width: 280px;
-      max-height: 180px;
-      border-radius: 14px;
-      overflow: hidden;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--card-elevated);
       border: 1px solid var(--border);
-      background: var(--bg-deep);
-      cursor: zoom-in;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-align: center;
     }
 
-    .runner-image-wrap img {
-      width: 100%;
-      height: 100%;
-      max-height: 180px;
-      object-fit: cover;
-      display: block;
-    }
-
-    .runner-big-display {
+    .runner-big-display,
+    .runner-timer {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 4.4rem;
-      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(3.6rem, 16vw, 4.5rem);
+      font-weight: 800;
       line-height: 1;
-      letter-spacing: -0.03em;
+      letter-spacing: 0.02em;
       color: var(--emerald-light);
-      margin-top: 6px;
+      text-align: center;
+      margin-top: 2px;
     }
 
     .runner-big-display.reps { color: var(--indigo-light); }
     .runner-big-display.rest { color: var(--sky-light); }
-    .runner-big-display.ready { color: var(--indigo-light); font-size: 5rem; }
+    .runner-big-display.ready { color: var(--indigo-light); }
 
-    .runner-sub-label {
+    .runner-sub-label,
+    .runner-status {
       font-size: 0.78rem;
       font-weight: 800;
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--text-muted);
+      text-align: center;
+      margin-top: -6px;
     }
 
     .time-adjust-row {
       display: flex;
-      gap: 10px;
-      margin-top: 4px;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 2px;
     }
 
     .time-adj-btn {
-      padding: 7px 14px;
+      padding: 8px 18px;
       border-radius: 999px;
       background: var(--card-elevated);
       border: 1px solid var(--border);
-      font-size: 0.8rem;
-      font-weight: 800;
       color: var(--emerald-light);
+      font-size: 0.84rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
     }
 
     .time-adj-btn.rest-mode {
@@ -829,490 +852,48 @@
 
     .up-next-card {
       width: 100%;
+      margin-top: auto;
+      padding: 13px 16px;
+      border-radius: var(--radius-md);
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 12px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
       text-align: left;
-      margin-top: auto;
     }
 
     .runner-footer {
-      padding: 14px 16px 22px;
-      border-top: 1px solid var(--border);
+      position: sticky;
+      bottom: 0;
+      z-index: 25;
+      width: 100%;
+      padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px));
       background: rgba(11, 17, 32, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
     }
 
     .footer-grid-3 {
       display: grid;
       grid-template-columns: auto 1fr auto;
       gap: 10px;
+      align-items: center;
+      width: 100%;
     }
 
     .footer-grid-2 {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: auto 1fr;
       gap: 10px;
-    }
-
-    .complete-main {
-      flex: 1 1 auto;
-      display: flex;
-      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 28px 20px;
-      gap: 16px;
-    }
-
-    .complete-icon {
-      width: 72px;
-      height: 72px;
-      border-radius: 999px;
-      background: rgba(16, 185, 129, 0.16);
-      border: 2px solid var(--emerald);
-      color: var(--emerald-light);
-      font-size: 2.2rem;
-      font-weight: 900;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .complete-stats {
       width: 100%;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 4px;
     }
 
-    .stat-box {
-      background: var(--card);
-      border: 1px solid var(--border);
+    .runner-footer .btn {
+      min-height: 46px;
       border-radius: var(--radius-md);
-      padding: 12px;
-    }
-
-    .stat-val {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 1.35rem;
-      font-weight: 900;
-      color: var(--text);
-    }
-
-    .stat-lbl {
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-    }
-
-    /* =========================================================================
-       8. PASSPORT STAMP BOOK (#view-history)
-       ========================================================================= */
-    .history-list {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
-      padding: 20px 16px 48px;
-      width: 100%;
-      align-items: center;
-    }
-
-    .passport-stamp {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 14px 10px;
-      min-height: 132px;
-      background: radial-gradient(circle at center, rgba(255, 255, 255, 0.04) 0%, transparent 72%);
-      color: var(--stamp-color, var(--emerald-light));
-      border: 2.5px double var(--stamp-color, var(--emerald-light));
-      border-radius: 16px;
-      opacity: 0.9;
-      box-shadow: inset 0 0 12px var(--stamp-glow, rgba(16, 185, 129, 0.14));
-      user-select: none;
-      cursor: pointer;
-      transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
-    }
-
-    .passport-stamp.selected {
-      opacity: 1;
-      z-index: 5;
-      box-shadow: 0 0 0 2px var(--stamp-color, var(--emerald-light)), inset 0 0 14px var(--stamp-glow, rgba(16, 185, 129, 0.24));
-    }
-
-    .stamp-delete-btn {
-      position: absolute;
-      inset: 0;
-      margin: auto;
-      width: fit-content;
-      height: fit-content;
-      padding: 8px 14px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.94);
-      border: 1.5px solid var(--rose);
-      color: #fda4af;
-      font-size: 0.78rem;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      box-shadow: 0 8px 20px rgba(2, 6, 23, 0.75);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      z-index: 6;
-    }
-
-    .passport-stamp.selected .stamp-delete-btn {
-      display: inline-flex;
-    }
-
-    .passport-stamp::before {
-      content: "";
-      position: absolute;
-      inset: 4px;
-      border: 1px dashed var(--stamp-color, var(--emerald-light));
-      border-radius: inherit;
-      opacity: 0.55;
-      pointer-events: none;
-    }
-
-    .passport-stamp.shape-circle {
-      border-radius: 999px;
-      aspect-ratio: 1 / 1;
-      padding: 14px;
-      min-height: 0;
-    }
-
-    .passport-stamp.shape-ticket {
-      border-radius: 6px;
-      border-style: dashed;
-      border-width: 2px;
-    }
-
-    .passport-stamp.shape-pill {
-      border-radius: 28px;
-    }
-
-    .passport-stamp.ink-emerald { --stamp-color: #34d399; --stamp-glow: rgba(16, 185, 129, 0.18); }
-    .passport-stamp.ink-sky     { --stamp-color: #38bdf8; --stamp-glow: rgba(14, 165, 233, 0.18); }
-    .passport-stamp.ink-amber   { --stamp-color: #fbbf24; --stamp-glow: rgba(245, 158, 11, 0.18); }
-    .passport-stamp.ink-rose    { --stamp-color: #fb7185; --stamp-glow: rgba(244, 63, 94, 0.18); }
-    .passport-stamp.ink-indigo  { --stamp-color: #a5b4fc; --stamp-glow: rgba(99, 102, 241, 0.18); }
-    .passport-stamp.ink-teal    { --stamp-color: #2dd4bf; --stamp-glow: rgba(20, 184, 166, 0.18); }
-
-    .stamp-kicker {
-      font-size: 0.56rem;
-      font-weight: 900;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      opacity: 0.88;
-      margin-bottom: 4px;
-    }
-
-    .stamp-title {
-      font-size: 0.82rem;
-      font-weight: 900;
-      line-height: 1.18;
-      letter-spacing: 0.02em;
-      text-transform: uppercase;
-      color: var(--text);
-      word-break: break-word;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      max-width: 100%;
-    }
-
-    .stamp-divider {
-      width: 56%;
-      height: 1px;
-      background: var(--stamp-color, var(--emerald-light));
-      opacity: 0.45;
-      margin: 6px 0;
-    }
-
-    .stamp-date {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.72rem;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-    }
-
-    .stamp-time {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.68rem;
-      font-weight: 700;
-      opacity: 0.88;
-      margin-top: 2px;
-    }
-
-    .stamp-elapsed {
-      font-size: 0.62rem;
-      font-weight: 800;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      opacity: 0.82;
-      margin-top: 4px;
-    }
-
-    .history-empty {
-      grid-column: 1 / -1;
-      text-align: center;
-      padding: 48px 20px;
-      color: var(--text-muted);
-      font-size: 0.9rem;
-      font-weight: 600;
-      border: 1px dashed var(--border-strong);
-      border-radius: var(--radius-lg);
-      background: rgba(19, 28, 49, 0.5);
-    }
-
-    /* =========================================================================
-       9. SETTINGS ACCORDIONS & SWITCHES
-       ========================================================================= */
-    #view-settings .page-body {
-      flex: 1 1 auto;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      padding: 16px 16px calc(24px + env(safe-area-inset-bottom, 0px));
-      gap: 12px;
-    }
-
-    .settings-bottom-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      width: 100%;
-    }
-
-    .accordion-card {
-      width: 100%;
-      padding: 0;
-      overflow: hidden;
-    }
-
-    .accordion-header {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 14px 16px;
-      font-size: 0.92rem;
-      font-weight: 800;
-      text-align: left;
-    }
-
-    .accordion-chevron {
-      transition: transform 0.2s ease;
-      color: var(--text-muted);
-    }
-
-    .accordion-card.open .accordion-chevron {
-      transform: rotate(180deg);
-    }
-
-    .accordion-body {
-      display: none;
-      padding: 0 16px 16px;
-      border-top: 1px solid var(--border);
-      padding-top: 14px;
-    }
-
-    .accordion-card.open .accordion-body {
-      display: block;
-    }
-
-    .toggle-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .switch {
-      position: relative;
-      display: inline-block;
-      width: 46px;
-      height: 26px;
-      flex-shrink: 0;
-    }
-
-    .switch input {
-      opacity: 0;
-      width: 0;
-      height: 0;
-    }
-
-    .slider {
-      position: absolute;
-      inset: 0;
-      cursor: pointer;
-      background: var(--bg-deep);
-      border: 1px solid var(--border-strong);
-      border-radius: 999px;
-      transition: 0.2s ease;
-    }
-
-    .slider::before {
-      content: "";
-      position: absolute;
-      height: 18px;
-      width: 18px;
-      left: 3px;
-      top: 3px;
-      border-radius: 999px;
-      background: var(--text-muted);
-      transition: 0.2s ease;
-    }
-
-    .switch input:checked + .slider {
-      background: rgba(16, 185, 129, 0.25);
-      border-color: var(--emerald);
-    }
-
-    .switch.indigo input:checked + .slider {
-      background: rgba(99, 102, 241, 0.28);
-      border-color: var(--indigo);
-    }
-
-    .switch.sky input:checked + .slider {
-      background: rgba(14, 165, 233, 0.25);
-      border-color: var(--sky);
-    }
-
-    .switch input:checked + .slider::before {
-      transform: translateX(20px);
-      background: var(--text);
-    }
-
-    .preset-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 12px;
-    }
-
-    .preset-btn {
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: var(--bg-deep);
-      border: 1px solid var(--border);
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--text-muted);
-    }
-
-    .preset-btn.active {
-      background: rgba(99, 102, 241, 0.24);
-      border-color: var(--indigo);
-      color: var(--indigo-light);
-    }
-
-    .preset-btn.sky.active {
-      background: rgba(14, 165, 233, 0.24);
-      border-color: var(--sky);
-      color: var(--sky-light);
-    }
-
-    .stepper-inline {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .stepper-btn {
-      padding: 7px 10px;
-      border-radius: 8px;
-      background: var(--card-elevated);
-      border: 1px solid var(--border);
-      font-size: 0.78rem;
-      font-weight: 800;
-    }
-
-    /* =========================================================================
-       10. MODALS, LIGHTBOX & TOAST
-       ========================================================================= */
-    .modal-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      background: rgba(2, 6, 23, 0.82);
-      backdrop-filter: blur(4px);
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .modal-overlay.open {
-      display: flex;
-    }
-
-    .modal-box {
-      width: 100%;
-      max-width: 320px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 18px;
-      box-shadow: var(--shadow);
-    }
-
-    .lightbox-box {
-      max-width: 94vw;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .lightbox-img {
-      max-width: 90vw;
-      max-height: 80vh;
-      width: auto;
-      height: auto;
-      object-fit: contain;
-      border-radius: 10px;
-      background: var(--bg-deep);
-      display: block;
-      margin: 0 auto;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 26px;
-      left: 50%;
-      transform: translateX(-50%) translateY(18px);
-      z-index: 80;
-      padding: 9px 16px;
-      border-radius: 999px;
-      background: var(--card-elevated);
-      border: 1px solid var(--border-strong);
-      color: var(--text);
-      font-size: 0.82rem;
-      font-weight: 700;
-      box-shadow: var(--shadow);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      white-space: nowrap;
     }
 
     .toast.show {
@@ -1328,6 +909,86 @@
       height: 100dvh;
       pointer-events: none;
       z-index: 90;
+    }
+
+    /* =========================================================================
+       7. MODAL OVERLAYS & TOAST (Hidden by Default)
+       ========================================================================= */
+    .modal-overlay,
+    #modal-confirm,
+    #modal-lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 10, 20, 0.82);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .modal-overlay.open,
+    #modal-confirm.open,
+    #modal-lightbox.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 360px;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .lightbox-box {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .lightbox-img {
+      width: 100%;
+      max-height: 70dvh;
+      object-fit: contain;
+      border-radius: var(--radius-md);
+      background: var(--bg-deep);
+      display: block;
+    }
+
+    .toast,
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 1100;
+    }
+
+    .toast.show,
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
   </style>
 </head>

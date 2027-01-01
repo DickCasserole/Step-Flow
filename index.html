@@ -1,49 +1,37 @@
-<DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#0b1120" />
   <title>StepFlow</title>
   <link rel="manifest" href="./manifest.json" />
   <style>
     /* =========================================================================
-       1. DESIGN TOKENS & BASE RESET
+       1. DESIGN TOKENS & RESET
        ========================================================================= */
     :root {
-      --bg-deep: #0b1120;
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-elevated: #263449;
+      --bg: #0b1120;
+      --bg-deep: #060a14;
+      --card: #131c31;
+      --card-elevated: #1b2640;
       --border: rgba(148, 163, 184, 0.16);
       --border-strong: rgba(148, 163, 184, 0.3);
-
-      --text: #f8fafc;
+      --text: #f1f5f9;
       --text-muted: #94a3b8;
-      --text-dim: #64748b;
-
       --emerald: #10b981;
-      --emerald-soft: rgba(16, 185, 129, 0.14);
-      --emerald-border: rgba(16, 185, 129, 0.35);
-      --emerald-glow: rgba(16, 185, 129, 0.32);
-
+      --emerald-light: #34d399;
       --indigo: #6366f1;
       --indigo-light: #a5b4fc;
-      --indigo-soft: rgba(99, 102, 241, 0.16);
-      --indigo-border: rgba(99, 102, 241, 0.38);
-
       --sky: #0ea5e9;
       --sky-light: #38bdf8;
-      --sky-soft: rgba(14, 165, 233, 0.14);
-      --sky-border: rgba(14, 165, 233, 0.35);
-
+      --amber: #f59e0b;
       --rose: #f43f5e;
-      --rose-soft: rgba(244, 63, 94, 0.14);
-
-      --radius-lg: 18px;
-      --radius-md: 14px;
+      --teal: #14b8a6;
       --radius-sm: 10px;
-      --shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --shadow: 0 12px 32px rgba(2, 6, 23, 0.55);
     }
 
     *, *::before, *::after {
@@ -55,39 +43,24 @@
 
     html, body {
       width: 100%;
-      max-width: 100%;
       min-height: 100dvh;
       background: var(--bg-deep);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      line-height: 1.4;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      line-height: 1.45;
       overflow-x: hidden;
-      overflow-y: auto;
+    }
+
+    body {
       display: block;
     }
 
-    button, input, textarea {
-      font-family: inherit;
-      color: inherit;
-    }
-
-    button {
-      cursor: pointer;
-      border: none;
-      background: none;
-      transition: transform 0.12s ease, background-color 0.15s ease, opacity 0.15s ease;
-    }
-
-    button:active:not(:disabled) { transform: scale(0.96); }
-    button:disabled { opacity: 0.35; cursor: not-allowed; }
-
-    .hidden { display: none !important; }
-
     /* =========================================================================
-       2. APP SHELL & VIEWS (EDGE-TO-EDGE ON MOBILE, CENTERED ON DESKTOP)
+       2. APP SHELL & VIEWS
        ========================================================================= */
     .app-shell {
       width: 100%;
+      max-width: 100vw;
       min-height: 100dvh;
       margin: 0 auto;
       background: var(--bg);
@@ -100,234 +73,1046 @@
     @media (min-width: 540px) {
       .app-shell {
         max-width: 480px;
-        box-shadow: 0 0 60px rgba(0, 0, 0, 0.6);
+        border-left: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+        box-shadow: var(--shadow);
       }
     }
 
     .view {
       display: none;
-      flex-direction: column;
-      flex: 1;
-      min-height: 100dvh;
       width: 100%;
+      min-height: 100dvh;
     }
 
     .view.active {
       display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
     }
 
-    #view-runner.active {
-      display: grid;
-      grid-template-rows: auto minmax(0, 1fr) auto;
-      height: 100dvh;
-      max-height: 100dvh;
-      overflow: hidden;
-      padding: 12px 16px 16px;
-      gap: 10px;
-    }
-
-    #view-complete.active {
-      display: grid;
-      grid-template-rows: auto minmax(0, 1fr) auto;
-      height: 100dvh;
-      max-height: 100dvh;
-      overflow: hidden;
-      padding: 14px 16px 18px;
-      gap: 12px;
+    .hidden {
+      display: none !important;
     }
 
     /* =========================================================================
-       3. STICKY HEADER & BUTTONS
+       3. HEADERS & LAYOUT HELPERS
        ========================================================================= */
     .sticky-header {
       position: sticky;
       top: 0;
-      z-index: 25;
+      z-index: 30;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 14px 16px;
-      background: rgba(15, 23, 42, 0.94);
+      padding: 12px 16px;
+      background: rgba(11, 17, 32, 0.92);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
-      width: 100%;
     }
 
-    .brand-row {
+    .brand {
       display: flex;
       align-items: center;
       gap: 9px;
-    }
-
-    .brand-dot {
-      width: 11px;
-      height: 11px;
-      border-radius: 999px;
-      background: var(--emerald);
-      box-shadow: 0 0 12px var(--emerald-glow);
-      flex-shrink: 0;
-    }
-
-    .brand-title {
-      font-size: 1.25rem;
-      font-weight: 900;
+      font-size: 1.15rem;
+      font-weight: 800;
       letter-spacing: -0.02em;
     }
 
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--emerald);
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.7);
+      flex-shrink: 0;
+    }
+
     .header-title {
-      flex: 1;
-      text-align: center;
-      font-size: 1rem;
+      font-size: 1.05rem;
       font-weight: 800;
+      letter-spacing: -0.01em;
+      text-align: center;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .icon-btn {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      display: inline-flex;
+    .header-actions {
+      display: flex;
       align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
+      gap: 8px;
     }
 
-    .icon-btn:hover { color: var(--text); background: var(--card-elevated); }
+    .page-body {
+      padding: 16px 16px 96px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 100%;
+    }
+
+    /* =========================================================================
+       4. BUTTONS, INPUTS & CONTROLS
+       ========================================================================= */
+    button, input, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    button:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
 
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 10px 14px;
-      border-radius: 12px;
-      font-size: 0.86rem;
-      font-weight: 800;
-      white-space: nowrap;
+      padding: 11px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.88rem;
+      font-weight: 700;
+      border: 1px solid transparent;
     }
 
-    .btn-sm { padding: 8px 12px; font-size: 0.8rem; border-radius: 10px; }
-    .btn-lg { padding: 13px 16px; font-size: 0.94rem; border-radius: 14px; }
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      border-radius: var(--radius-sm);
+    }
 
     .btn-emerald {
       background: var(--emerald);
-      color: #052e16;
-      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.24);
+      color: #04130d;
+      font-weight: 800;
     }
 
     .btn-indigo {
       background: var(--indigo);
-      color: #ffffff;
-      box-shadow: 0 6px 18px rgba(99, 102, 241, 0.24);
-    }
-
-    .btn-sky {
-      background: var(--sky);
-      color: #082f49;
+      color: #fff;
     }
 
     .btn-secondary {
-      background: var(--card);
-      border: 1px solid var(--border);
+      background: var(--card-elevated);
+      border-color: var(--border);
       color: var(--text);
-      font-weight: 700;
     }
-
-    .btn-secondary:hover:not(:disabled) { background: var(--card-elevated); }
 
     .btn-danger {
-      background: var(--rose);
-      color: #ffffff;
-      font-weight: 800;
+      background: rgba(244, 63, 94, 0.16);
+      border-color: rgba(244, 63, 94, 0.45);
+      color: #fda4af;
     }
 
-    .badge {
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--card-elevated);
+      border: 1px solid var(--border);
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      white-space: nowrap;
-      flex-shrink: 0;
+      justify-content: center;
+      color: var(--text);
+      font-size: 1.05rem;
     }
 
-    .badge-emerald { background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald-border); }
-    .badge-indigo { background: var(--indigo-soft); color: var(--indigo-light); border: 1px solid var(--indigo-border); }
-    .badge-sky { background: var(--sky-soft); color: var(--sky-light); border: 1px solid var(--sky-border); }
-    .badge-muted { background: rgba(148, 163, 184, 0.12); color: var(--text-muted); border: 1px solid var(--border); }
+    .mini-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--card-elevated);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--text);
+    }
 
-    /* =========================================================================
-       4. SHARED FORM CONTROLS
-       ========================================================================= */
-    .page-body {
+    .fab-btn {
+      position: fixed;
+      right: max(18px, calc((100vw - 480px) / 2 + 18px));
+      bottom: 22px;
+      z-index: 35;
+      width: 58px;
+      height: 58px;
+      border-radius: 999px;
+      background: var(--emerald);
+      color: #03150e;
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1;
+      box-shadow: 0 10px 26px rgba(16, 185, 129, 0.42);
       display: flex;
-      flex-direction: column;
-      gap: 14px;
-      padding: 16px 16px 36px;
-      width: 100%;
+      align-items: center;
+      justify-content: center;
     }
 
     .card-panel {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 15px;
-      width: 100%;
+      padding: 14px;
     }
 
     .field-label {
       display: block;
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       font-weight: 800;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
       color: var(--text-muted);
       margin-bottom: 6px;
     }
 
-    .text-input,
-    .num-input,
-    .notes-input {
+    .text-input, .num-input, .notes-input {
       width: 100%;
-      background: var(--bg);
+      background: var(--bg-deep);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: var(--radius-sm);
       padding: 10px 12px;
-      color: var(--text);
       font-size: 0.92rem;
-      font-weight: 600;
+      color: var(--text);
       outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .text-input:focus, .num-input:focus, .notes-input:focus {
+      border-color: var(--emerald);
     }
 
     .notes-input {
-      resize: none;
-      overflow-y: auto;
+      resize: vertical;
       font-size: 0.85rem;
-      font-weight: 500;
-      line-height: 1.4;
     }
 
-    .text-input::placeholder,
-    .num-input::placeholder,
-    .notes-input::placeholder {
-      color: var(--text-dim);
-      font-weight: 500;
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
     }
 
-    .text-input:focus,
-    .num-input:focus,
-    .notes-input:focus {
-      border-color: var(--emerald);
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    .badge-muted { background: rgba(148, 163, 184, 0.14); color: var(--text-muted); }
+    .badge-emerald { background: rgba(16, 185, 129, 0.16); color: var(--emerald-light); }
+    .badge-indigo { background: rgba(99, 102, 241, 0.2); color: var(--indigo-light); }
+    .badge-sky { background: rgba(14, 165, 233, 0.2); color: var(--sky-light); }
+
+    /* =========================================================================
+       5. HOME VIEW & ROUTINE CARDS
+       ========================================================================= */
+    .routines-list {
+      padding: 14px 16px calc(92px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .home-bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 100vw;
+      z-index: 32;
+      padding: 12px 20px calc(18px + env(safe-area-inset-bottom, 0px));
+      background: linear-gradient(to top, rgba(11, 17, 32, 0.98) 70%, rgba(11, 17, 32, 0));
+      display: flex;
+      justify-content: flex-end;
+      pointer-events: none;
+    }
+
+    @media (min-width: 540px) {
+      .home-bottom-bar {
+        max-width: 480px;
+      }
+    }
+
+    .home-bottom-bar .btn-new-task {
+      pointer-events: auto;
+      width: 100%;
+      padding: 13px 18px;
+      font-size: 0.94rem;
+      font-weight: 800;
+      border-radius: var(--radius-md);
+      box-shadow: 0 10px 26px rgba(16, 185, 129, 0.28);
+    }
+    .home-bottom-bar .fab-btn {
+      pointer-events: auto;
+      position: static;
+      width: 56px;
+      height: 56px;
+      border-radius: 999px;
+      background: var(--emerald);
+      color: #03150e;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 26px rgba(16, 185, 129, 0.42);
+    }
+
+    .routine-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .routine-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .routine-notes {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .routine-card-controls {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .card-view-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--card-elevated);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+    }
+
+    .compact-summary {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .dots-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .step-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--emerald);
+    }
+
+    .step-dot.reps { background: var(--indigo); }
+    .step-dot.rest { background: var(--sky); }
+
+    .steps-full-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+    }
+
+    .step-full-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .step-full-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.82rem;
+    }
+
+    .step-full-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .step-full-num {
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.75rem;
+    }
+
+    .step-full-name {
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .step-full-meta {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.76rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      color: var(--emerald-light);
+    }
+
+    .step-full-meta.reps { color: var(--indigo-light); }
+    .step-full-meta.rest { color: var(--sky-light); }
+
+    .step-full-notes {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      padding-left: 18px;
+    }
+
+    .completion-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .completion-ticks {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tick-chip {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: rgba(16, 185, 129, 0.18);
+      color: var(--emerald-light);
+      font-size: 0.72rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tick-overflow {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--emerald-light);
+      margin-left: 2px;
+    }
+
+    .btn-reset-ticks {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: rgba(148, 163, 184, 0.1);
+    }
+
+    .routine-actions {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .home-empty {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--text-muted);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      background: rgba(19, 28, 49, 0.5);
+      font-size: 0.9rem;
+    }
+
+    /* =========================================================================
+       6. EDITOR VIEW & STEP CARDS
+       ========================================================================= */
+    .steps-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .step-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--emerald);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .step-card.type-reps { border-left-color: var(--indigo); }
+    .step-card.type-rest { border-left-color: var(--sky); }
+
+    .step-card.compact .step-body {
+      display: none;
+    }
+
+    .step-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .step-compact-summary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .step-compact-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .step-compact-meta {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--emerald-light);
+      flex-shrink: 0;
+    }
+
+    .step-compact-meta.reps { color: var(--indigo-light); }
+    .step-compact-meta.rest { color: var(--sky-light); }
+
+    .step-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .step-expand-btn {
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .step-body {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 4px;
+    }
+
+    .seg-btn {
+      padding: 8px 6px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .seg-btn.active.timer { background: rgba(16, 185, 129, 0.2); color: var(--emerald-light); }
+    .seg-btn.active.reps { background: rgba(99, 102, 241, 0.24); color: var(--indigo-light); }
+    .seg-btn.active.rest { background: rgba(14, 165, 233, 0.22); color: var(--sky-light); }
+
+    .step-image-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .img-thumb-wrap {
+      width: 56px;
+      height: 56px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--bg-deep);
+    }
+
+    .img-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .add-step-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    /* =========================================================================
+       7. ACTIVE RUNNER & COMPLETION VIEW
+       ========================================================================= */
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: var(--bg-deep);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--emerald);
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+
+    .runner-main {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px 18px;
+      gap: 14px;
+    }
+
+    .runner-step-title {
+      font-size: 1.65rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .runner-notes-pill {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 14px;
+      max-width: 100%;
+    }
+
+    .runner-image-wrap {
+      width: 100%;
+      max-width: 280px;
+      max-height: 180px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--bg-deep);
+      cursor: zoom-in;
+    }
+
+    .runner-image-wrap img {
+      width: 100%;
+      height: 100%;
+      max-height: 180px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .runner-big-display {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 4.4rem;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      color: var(--emerald-light);
+      margin-top: 6px;
+    }
+
+    .runner-big-display.reps { color: var(--indigo-light); }
+    .runner-big-display.rest { color: var(--sky-light); }
+    .runner-big-display.ready { color: var(--indigo-light); font-size: 5rem; }
+
+    .runner-sub-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .time-adjust-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .time-adj-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--card-elevated);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--emerald-light);
+    }
+
+    .time-adj-btn.rest-mode {
+      color: var(--sky-light);
+    }
+
+    .up-next-card {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      margin-top: auto;
+    }
+
+    .runner-footer {
+      padding: 14px 16px 22px;
+      border-top: 1px solid var(--border);
+      background: rgba(11, 17, 32, 0.96);
+    }
+
+    .footer-grid-3 {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 10px;
+    }
+
+    .footer-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .complete-main {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px 20px;
+      gap: 16px;
+    }
+
+    .complete-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16);
+      border: 2px solid var(--emerald);
+      color: var(--emerald-light);
+      font-size: 2.2rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .complete-stats {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .stat-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .stat-lbl {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    /* =========================================================================
+       8. PASSPORT STAMP BOOK (#view-history)
+       ========================================================================= */
+    .history-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      padding: 20px 16px 48px;
+      width: 100%;
+      align-items: center;
+    }
+
+    .passport-stamp {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 14px 10px;
+      min-height: 132px;
+      background: radial-gradient(circle at center, rgba(255, 255, 255, 0.04) 0%, transparent 72%);
+      color: var(--stamp-color, var(--emerald-light));
+      border: 2.5px double var(--stamp-color, var(--emerald-light));
+      border-radius: 16px;
+      opacity: 0.9;
+      box-shadow: inset 0 0 12px var(--stamp-glow, rgba(16, 185, 129, 0.14));
+      user-select: none;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+    }
+
+    .passport-stamp.selected {
+      opacity: 1;
+      z-index: 5;
+      box-shadow: 0 0 0 2px var(--stamp-color, var(--emerald-light)), inset 0 0 14px var(--stamp-glow, rgba(16, 185, 129, 0.24));
+    }
+
+    .stamp-delete-btn {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: fit-content;
+      height: fit-content;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1.5px solid var(--rose);
+      color: #fda4af;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      box-shadow: 0 8px 20px rgba(2, 6, 23, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      z-index: 6;
+    }
+
+    .passport-stamp.selected .stamp-delete-btn {
+      display: inline-flex;
+    }
+
+    .passport-stamp::before {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border: 1px dashed var(--stamp-color, var(--emerald-light));
+      border-radius: inherit;
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    .passport-stamp.shape-circle {
+      border-radius: 999px;
+      aspect-ratio: 1 / 1;
+      padding: 14px;
+      min-height: 0;
+    }
+
+    .passport-stamp.shape-ticket {
+      border-radius: 6px;
+      border-style: dashed;
+      border-width: 2px;
+    }
+
+    .passport-stamp.shape-pill {
+      border-radius: 28px;
+    }
+
+    .passport-stamp.ink-emerald { --stamp-color: #34d399; --stamp-glow: rgba(16, 185, 129, 0.18); }
+    .passport-stamp.ink-sky     { --stamp-color: #38bdf8; --stamp-glow: rgba(14, 165, 233, 0.18); }
+    .passport-stamp.ink-amber   { --stamp-color: #fbbf24; --stamp-glow: rgba(245, 158, 11, 0.18); }
+    .passport-stamp.ink-rose    { --stamp-color: #fb7185; --stamp-glow: rgba(244, 63, 94, 0.18); }
+    .passport-stamp.ink-indigo  { --stamp-color: #a5b4fc; --stamp-glow: rgba(99, 102, 241, 0.18); }
+    .passport-stamp.ink-teal    { --stamp-color: #2dd4bf; --stamp-glow: rgba(20, 184, 166, 0.18); }
+
+    .stamp-kicker {
+      font-size: 0.56rem;
+      font-weight: 900;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      opacity: 0.88;
+      margin-bottom: 4px;
+    }
+
+    .stamp-title {
+      font-size: 0.82rem;
+      font-weight: 900;
+      line-height: 1.18;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--text);
+      word-break: break-word;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      max-width: 100%;
+    }
+
+    .stamp-divider {
+      width: 56%;
+      height: 1px;
+      background: var(--stamp-color, var(--emerald-light));
+      opacity: 0.45;
+      margin: 6px 0;
+    }
+
+    .stamp-date {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .stamp-time {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.68rem;
+      font-weight: 700;
+      opacity: 0.88;
+      margin-top: 2px;
+    }
+
+    .stamp-elapsed {
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      opacity: 0.82;
+      margin-top: 4px;
+    }
+
+    .history-empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      background: rgba(19, 28, 49, 0.5);
+    }
+
+    /* =========================================================================
+       9. SETTINGS ACCORDIONS & SWITCHES
+       ========================================================================= */
+    #view-settings .page-body {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 16px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+      gap: 12px;
+    }
+
+    .settings-bottom-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .accordion-card {
+      width: 100%;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .accordion-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      text-align: left;
+    }
+
+    .accordion-chevron {
+      transition: transform 0.2s ease;
+      color: var(--text-muted);
+    }
+
+    .accordion-card.open .accordion-chevron {
+      transform: rotate(180deg);
+    }
+
+    .accordion-body {
+      display: none;
+      padding: 0 16px 16px;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+
+    .accordion-card.open .accordion-body {
+      display: block;
     }
 
     .toggle-row {
@@ -340,829 +1125,70 @@
     .switch {
       position: relative;
       display: inline-block;
-      width: 44px;
-      height: 24px;
+      width: 46px;
+      height: 26px;
       flex-shrink: 0;
     }
 
-    .switch input { opacity: 0; width: 0; height: 0; }
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
 
     .slider {
       position: absolute;
       inset: 0;
       cursor: pointer;
-      background: #334155;
+      background: var(--bg-deep);
+      border: 1px solid var(--border-strong);
       border-radius: 999px;
-      transition: background-color 0.2s ease;
+      transition: 0.2s ease;
     }
 
     .slider::before {
       content: "";
       position: absolute;
-      width: 18px;
       height: 18px;
+      width: 18px;
       left: 3px;
-      bottom: 3px;
-      background: #f8fafc;
+      top: 3px;
       border-radius: 999px;
-      transition: transform 0.2s ease;
+      background: var(--text-muted);
+      transition: 0.2s ease;
     }
 
-    .switch input:checked + .slider { background: var(--emerald); }
-    .switch.sky input:checked + .slider { background: var(--sky); }
-    .switch.indigo input:checked + .slider { background: var(--indigo); }
-    .switch input:checked + .slider::before { transform: translateX(20px); }
-
-    /* =========================================================================
-       5. HOME VIEW & FLOATING ACTION BUTTON
-       ========================================================================= */
-    .routines-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      padding: 16px 16px 92px;
-      width: 100%;
-    }
-
-    .fab-add {
-      position: fixed;
-      bottom: 24px;
-      right: 20px;
-      z-index: 40;
-      pointer-events: auto;
-      width: 56px;
-      height: 56px;
-      border-radius: 50%;
-      background: var(--emerald);
-      color: #052e16;
-      font-size: 2rem;
-      font-weight: 800;
-      line-height: 1;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 10px 26px rgba(16, 185, 129, 0.38), 0 4px 12px rgba(0, 0, 0, 0.4);
-      transition: transform 0.14s ease, filter 0.15s ease;
-    }
-
-    .fab-add:hover { filter: brightness(1.06); transform: scale(1.05); }
-    .fab-add:active { transform: scale(0.94); }
-
-    .routine-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 15px;
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-      width: 100%;
-    }
-
-    .routine-card-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .routine-card-controls {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      flex-shrink: 0;
-    }
-
-    .routine-title {
-      font-size: 1.05rem;
-      font-weight: 800;
-      letter-spacing: -0.01em;
-      line-height: 1.3;
-      word-break: break-word;
-    }
-
-    .routine-notes {
-      margin-top: 4px;
-      font-size: 0.84rem;
-      line-height: 1.4;
-      color: var(--text-muted);
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    .card-view-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 82px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.68);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      font-size: 0.72rem;
-      font-weight: 700;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .card-view-btn:hover { color: var(--text); border-color: var(--border-strong); }
-
-    .compact-summary {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .dots-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .step-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 999px;
-      flex-shrink: 0;
-    }
-
-    .step-dot.timer { background: var(--emerald); }
-    .step-dot.reps { background: var(--indigo); }
-    .step-dot.rest { background: var(--sky); }
-
-    .steps-full-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      padding: 10px 12px;
-      background: rgba(15, 23, 42, 0.55);
-      border: 1px solid rgba(148, 163, 184, 0.12);
-      border-radius: 12px;
-    }
-
-    .step-full-item {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      padding: 3px 0 6px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.08);
-    }
-
-    .step-full-item:last-child { border-bottom: none; padding-bottom: 0; }
-
-    .step-full-row {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 0.85rem;
-    }
-
-    .step-full-left {
-      display: flex;
-      align-items: flex-start;
-      gap: 7px;
-      min-width: 0;
-      flex: 1;
-    }
-
-    .step-full-num {
-      color: var(--text-dim);
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      min-width: 18px;
-      flex-shrink: 0;
-    }
-
-    .step-full-name {
-      font-weight: 600;
-      color: var(--text);
-      word-break: break-word;
-      line-height: 1.35;
-    }
-
-    .step-full-meta {
-      font-size: 0.78rem;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .step-full-meta.timer { color: var(--emerald); }
-    .step-full-meta.reps { color: var(--indigo-light); }
-    .step-full-meta.rest { color: var(--sky-light); }
-
-    .step-full-notes {
-      margin: 1px 0 0 25px;
-      font-size: 0.76rem;
-      line-height: 1.38;
-      color: var(--text-muted);
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    .completion-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 7px 10px;
-      border-radius: 10px;
-      background: rgba(16, 185, 129, 0.08);
-      border: 1px solid rgba(16, 185, 129, 0.2);
-    }
-
-    .completion-ticks {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 4px;
-      min-width: 0;
-      flex: 1;
-    }
-
-    .tick-chip {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 20px;
-      height: 20px;
-      border-radius: 999px;
-      background: var(--emerald-soft);
-      border: 1px solid var(--emerald-border);
-      color: var(--emerald);
-      font-size: 0.72rem;
-      font-weight: 900;
-      line-height: 1;
-      flex-shrink: 0;
-    }
-
-    .tick-overflow {
-      font-size: 0.74rem;
-      font-weight: 800;
-      color: var(--emerald);
-      padding-left: 2px;
-      white-space: nowrap;
-    }
-
-    .btn-reset-ticks {
-      padding: 4px 8px;
-      border-radius: 8px;
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      font-size: 0.7rem;
-      font-weight: 700;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .btn-reset-ticks:hover { color: var(--rose); border-color: rgba(244, 63, 94, 0.45); }
-
-    .routine-actions {
-      display: grid;
-      grid-template-columns: 1.35fr 0.85fr auto;
-      gap: 8px;
-      align-items: center;
-    }
-
-    /* =========================================================================
-       6. ROUTINE BUILDER / EDITOR
-       ========================================================================= */
-    .stepper-inline {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .stepper-btn {
-      padding: 7px 11px;
-      border-radius: 9px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--sky-light);
-      font-size: 0.8rem;
-      font-weight: 800;
-    }
-
-    .editor-steps-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 0 2px;
-    }
-
-    .editor-steps-toolbar {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .toolbar-link-btn {
-      padding: 4px 9px;
-      border-radius: 8px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      font-size: 0.72rem;
-      font-weight: 700;
-    }
-
-    .toolbar-link-btn:hover {
-      color: var(--text);
-      border-color: var(--border-strong);
-    }
-
-    .editor-steps-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      width: 100%;
-    }
-
-    .step-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 12px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-      width: 100%;
-    }
-
-    .step-card.type-timer { border-left: 4px solid var(--emerald); }
-    .step-card.type-reps { border-left: 4px solid var(--indigo); }
-    .step-card.type-rest { border-left: 4px solid var(--sky); }
-
-    .step-card-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .step-compact-summary {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      min-width: 0;
-      flex: 1;
-    }
-
-    .step-compact-title {
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: var(--text);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .step-compact-meta {
-      font-size: 0.76rem;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .step-compact-meta.timer { color: var(--emerald); }
-    .step-compact-meta.reps { color: var(--indigo-light); }
-    .step-compact-meta.rest { color: var(--sky-light); }
-
-    .step-expand-btn {
-      padding: 5px 10px;
-      border-radius: 9px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-size: 0.75rem;
-      font-weight: 800;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .step-expand-btn:hover {
-      background: var(--card-elevated);
-      border-color: var(--border-strong);
-    }
-
-    .step-card.compact {
-      padding: 10px 12px;
-      gap: 0;
-    }
-
-    .step-card.compact .step-body {
-      display: none;
-    }
-
-    .step-card:not(.compact) .step-body {
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-      padding-top: 2px;
-    }
-
-    .step-card-actions {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      flex-shrink: 0;
-    }
-
-    .mini-btn {
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      font-weight: 800;
-      font-size: 0.84rem;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .mini-btn:hover:not(:disabled) { color: var(--text); background: var(--card-elevated); }
-
-    .segmented {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 3px;
-    }
-
-    .seg-btn {
-      padding: 7px 6px;
-      border-radius: 7px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      text-align: center;
-    }
-
-    .seg-btn.active.timer { background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald-border); }
-    .seg-btn.active.reps { background: var(--indigo-soft); color: var(--indigo-light); border: 1px solid var(--indigo-border); }
-    .seg-btn.active.rest { background: var(--sky-soft); color: var(--sky-light); border: 1px solid var(--sky-border); }
-
-    .two-col {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .step-image-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(148, 163, 184, 0.12);
-    }
-
-    .img-thumb-wrap {
-      width: 68px;
-      height: 68px;
-      border-radius: 10px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-
-    .img-thumb-wrap img {
-      max-width: 100%;
-      max-height: 100%;
-      width: auto;
-      height: auto;
-      object-fit: contain;
-      display: block;
-    }
-
-    .add-step-bar {
-      background: var(--card);
-      border: 1px dashed var(--border-strong);
-      border-radius: var(--radius-lg);
-      padding: 14px;
-      width: 100%;
-    }
-
-    .add-step-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .add-step-btn {
-      padding: 11px 6px;
-      border-radius: 10px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      font-size: 0.82rem;
-      font-weight: 800;
-    }
-
-    .add-step-btn.timer { color: var(--emerald); border-color: var(--emerald-border); }
-    .add-step-btn.reps { color: var(--indigo-light); border-color: var(--indigo-border); }
-    .add-step-btn.rest { color: var(--sky-light); border-color: var(--sky-border); }
-
-    /* =========================================================================
-       7. ACTIVE RUNNER (STRICT 3-ROW GRID)
-       ========================================================================= */
-    .runner-top {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .runner-top-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .runner-routine-name {
-      font-size: 0.95rem;
-      font-weight: 800;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .runner-step-counter {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 6px;
-      background: var(--card);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--emerald);
-      border-radius: 999px;
-      transition: width 0.25s ease, background-color 0.25s ease;
-    }
-
-    .runner-middle {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      min-height: 0;
-      overflow: hidden;
-      gap: 10px;
-      width: 100%;
-    }
-
-    .runner-step-title {
-      font-size: clamp(1.25rem, 3.2vh, 1.75rem);
-      font-weight: 900;
-      letter-spacing: -0.02em;
-      flex-shrink: 0;
-      word-break: break-word;
-    }
-
-    .runner-notes-pill {
-      width: 100%;
-      max-width: 380px;
-      max-height: 68px;
-      overflow-y: auto;
-      padding: 6px 12px;
-      border-radius: 10px;
-      background: rgba(30, 41, 59, 0.85);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      font-size: 0.79rem;
-      line-height: 1.38;
-      white-space: pre-wrap;
-      word-break: break-word;
-      text-align: center;
-      flex-shrink: 0;
-    }
-
-    .runner-image-wrap {
-      flex: 1 1 auto;
-      min-height: 0;
-      max-height: 36vh;
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--bg-deep);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-      cursor: pointer;
-    }
-
-    .runner-image-wrap img {
-      width: auto;
-      height: auto;
-      max-width: 100%;
-      max-height: 100%;
-      object-fit: contain;
-      display: block;
-    }
-
-    .runner-big-display {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: clamp(3rem, 11vh, 4.75rem);
-      font-weight: 900;
-      letter-spacing: -0.03em;
-      line-height: 1.05;
-      font-variant-numeric: tabular-nums;
-      flex-shrink: 0;
-    }
-
-    .runner-big-display.timer { color: var(--emerald); }
-    .runner-big-display.rest { color: var(--sky-light); }
-    .runner-big-display.ready { color: var(--indigo-light); }
-    .runner-big-display.reps { color: var(--indigo-light); }
-
-    .runner-sub-label {
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      margin-top: -4px;
-    }
-
-    .time-adjust-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .time-adj-btn {
-      padding: 7px 13px;
-      border-radius: 999px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--emerald);
-      font-size: 0.84rem;
-      font-weight: 800;
-    }
-
-    .time-adj-btn.rest-mode {
-      color: var(--sky-light);
-      background: var(--sky-soft);
-      border-color: var(--sky-border);
-    }
-
-    .runner-footer {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      width: 100%;
-    }
-
-    .up-next-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 9px 12px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-    }
-
-    .up-next-label {
-      font-size: 0.65rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-dim);
-    }
-
-    .up-next-name {
-      font-size: 0.86rem;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .footer-grid {
-      display: grid;
-      grid-template-columns: 1fr 1.6fr 1fr;
-      gap: 8px;
-    }
-
-    .footer-grid.single { grid-template-columns: 1fr; }
-    .footer-grid.two { grid-template-columns: 1fr 1.6fr; }
-
-    /* Complete screen */
-    .complete-icon {
-      width: 74px;
-      height: 74px;
-      border-radius: 999px;
-      background: var(--emerald-soft);
-      border: 2px solid var(--emerald);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 2.1rem;
-      color: var(--emerald);
-      box-shadow: 0 0 28px var(--emerald-glow);
-    }
-
-    .complete-stats {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      width: 100%;
-    }
-
-    .stat-box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 14px;
+    .switch input:checked + .slider {
+      background: rgba(16, 185, 129, 0.25);
+      border-color: var(--emerald);
     }
 
-    .stat-val { font-size: 1.4rem; font-weight: 900; color: var(--emerald); }
-    .stat-lbl { font-size: 0.74rem; color: var(--text-muted); font-weight: 600; }
-
-    /* =========================================================================
-       8. FULL-PAGE SETTINGS ACCORDIONS
-       ========================================================================= */
-    .accordion-card {
-      padding: 0;
-      overflow: hidden;
-    }
-
-    .accordion-header {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 15px 16px;
-      text-align: left;
-      font-size: 0.92rem;
-      font-weight: 800;
-      color: var(--text);
+    .switch.indigo input:checked + .slider {
+      background: rgba(99, 102, 241, 0.28);
+      border-color: var(--indigo);
     }
 
-    .accordion-header:hover { background: rgba(255, 255, 255, 0.03); }
-
-    .accordion-chevron {
-      font-size: 0.95rem;
-      color: var(--text-muted);
-      transition: transform 0.2s ease;
+    .switch.sky input:checked + .slider {
+      background: rgba(14, 165, 233, 0.25);
+      border-color: var(--sky);
     }
 
-    .accordion-card.open .accordion-chevron { transform: rotate(180deg); color: var(--text); }
-
-    .accordion-body {
-      display: none;
-      padding: 12px 15px 15px;
-      border-top: 1px solid rgba(148, 163, 184, 0.12);
+    .switch input:checked + .slider::before {
+      transform: translateX(20px);
+      background: var(--text);
     }
-
-    .accordion-card.open .accordion-body { display: block; }
 
     .preset-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 10px;
+      gap: 8px;
+      margin-top: 12px;
     }
 
     .preset-btn {
-      flex: 1 1 0;
-      min-width: 48px;
-      padding: 7px 6px;
-      border-radius: 9px;
-      background: var(--bg);
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--bg-deep);
       border: 1px solid var(--border);
       font-size: 0.78rem;
       font-weight: 700;
@@ -1170,33 +1196,50 @@
     }
 
     .preset-btn.active {
-      background: var(--emerald-soft);
-      border-color: var(--emerald-border);
-      color: var(--emerald);
+      background: rgba(99, 102, 241, 0.24);
+      border-color: var(--indigo);
+      color: var(--indigo-light);
     }
 
     .preset-btn.sky.active {
-      background: var(--sky-soft);
-      border-color: var(--sky-border);
+      background: rgba(14, 165, 233, 0.24);
+      border-color: var(--sky);
       color: var(--sky-light);
     }
 
+    .stepper-inline {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stepper-btn {
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--card-elevated);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
     /* =========================================================================
-       9. MODALS, LIGHTBOX & TOAST
+       10. MODALS, LIGHTBOX & TOAST
        ========================================================================= */
     .modal-overlay {
       display: none;
       position: fixed;
       inset: 0;
       z-index: 60;
-      background: rgba(2, 6, 23, 0.8);
+      background: rgba(2, 6, 23, 0.82);
       backdrop-filter: blur(4px);
       align-items: center;
       justify-content: center;
       padding: 16px;
     }
 
-    .modal-overlay.open { display: flex; }
+    .modal-overlay.open {
+      display: flex;
+    }
 
     .modal-box {
       width: 100%;
@@ -1233,7 +1276,7 @@
 
     .toast {
       position: fixed;
-      bottom: 24px;
+      bottom: 26px;
       left: 50%;
       transform: translateX(-50%) translateY(18px);
       z-index: 80;
@@ -1251,7 +1294,10 @@
       white-space: nowrap;
     }
 
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
   </style>
 </head>
 <body>
@@ -1261,25 +1307,41 @@
          =================================================================== -->
     <section id="view-home" class="view active">
       <header class="sticky-header">
-        <div class="brand-row">
+        <div class="brand">
           <span class="brand-dot" aria-hidden="true"></span>
-          <h1 class="brand-title">StepFlow</h1>
+          <span>StepFlow</span>
         </div>
-        <button id="btn-open-settings" class="icon-btn" type="button" title="Settings" aria-label="Settings">
-          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-            <circle cx="12" cy="12" r="3" />
-          </svg>
-        </button>
+        <div class="header-actions">
+          <button id="btn-open-history" class="icon-btn" type="button" aria-label="Open Passport" title="Passport">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+              <circle cx="12.5" cy="10" r="3"></circle>
+            </svg>
+          </button>
+          <button id="btn-open-settings" class="icon-btn" type="button" aria-label="Open Settings" title="Settings">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+        </div>
       </header>
 
       <main id="routines-list" class="routines-list"></main>
 
-      <button id="btn-new-routine" class="fab-add" type="button" title="New Routine" aria-label="New Routine">+</button>
+      <div class="home-bottom-bar">
+        <button id="btn-new-routine" class="fab-btn" type="button" aria-label="New Task" title="New Task">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+      </div>
     </section>
 
     <!-- ===================================================================
-         VIEW 2: ROUTINE BUILDER / EDITOR (#view-editor) — NO AUTO-REST CARD
+         VIEW 2: EDITOR (#view-editor)
          =================================================================== -->
     <section id="view-editor" class="view">
       <header class="sticky-header">
@@ -1288,143 +1350,147 @@
         <button id="btn-editor-save" class="btn btn-emerald btn-sm" type="button">Save</button>
       </header>
 
-      <div class="page-body">
-        <div class="card-panel">
-          <label for="input-routine-title" class="field-label">Routine Title</label>
-          <input id="input-routine-title" class="text-input" type="text" placeholder="e.g. Morning Mobility" />
-
-          <label for="input-routine-notes" class="field-label" style="margin-top: 12px;">Routine Notes (optional)</label>
-          <textarea id="input-routine-notes" class="notes-input" rows="2" placeholder="Optional description or cues..."></textarea>
-        </div>
-
-        <div class="editor-steps-header">
-          <span class="field-label" style="margin: 0;">Steps (<span id="editor-step-count">0</span>)</span>
-          <div class="editor-steps-toolbar">
-            <button id="btn-collapse-all-steps" class="toolbar-link-btn" type="button">Compact All</button>
-            <button id="btn-expand-all-steps" class="toolbar-link-btn" type="button">Expand All</button>
+      <main class="page-body">
+        <div class="card-panel" style="display: flex; flex-direction: column; gap: 12px;">
+          <div>
+            <label for="input-routine-title" class="field-label">Routine Title</label>
+            <input id="input-routine-title" class="text-input" type="text" placeholder="e.g. Morning Mobility" />
+          </div>
+          <div>
+            <label for="input-routine-notes" class="field-label">Routine Notes (optional)</label>
+            <textarea id="input-routine-notes" class="notes-input" rows="2" placeholder="Optional description or cues..."></textarea>
           </div>
         </div>
 
-        <div id="editor-steps-list" class="editor-steps-list"></div>
+        <div class="steps-toolbar">
+          <div style="font-size: 0.78rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted);">
+            Steps (<span id="editor-step-count">0</span>)
+          </div>
+          <div style="display: flex; gap: 6px;">
+            <button id="btn-collapse-all-steps" class="btn btn-secondary btn-sm" type="button">Compact All</button>
+            <button id="btn-expand-all-steps" class="btn btn-secondary btn-sm" type="button">Expand All</button>
+          </div>
+        </div>
+
+        <div id="editor-steps-list" style="display: flex; flex-direction: column; gap: 10px;"></div>
 
         <div class="add-step-bar">
-          <div class="field-label" style="text-align: center; margin-bottom: 0;">+ Add Step</div>
-          <div id="add-step-rest-hint" style="font-size: 0.7rem; color: var(--sky-light); text-align: center; margin-top: 3px;"></div>
-          <div class="add-step-grid">
-            <button type="button" class="add-step-btn timer" data-add-type="timer">⏱️ Timer</button>
-            <button type="button" class="add-step-btn reps" data-add-type="reps">🔁 Reps</button>
-            <button type="button" class="add-step-btn rest" data-add-type="rest">❤️ Rest</button>
-          </div>
+          <button type="button" class="btn btn-secondary btn-sm" data-add-type="timer">+ Timer</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-add-type="reps">+ Reps</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-add-type="rest">+ Rest</button>
         </div>
-      </div>
+      </main>
     </section>
 
     <!-- ===================================================================
          VIEW 3: ACTIVE RUNNER (#view-runner)
          =================================================================== -->
     <section id="view-runner" class="view">
-      <div class="runner-top">
-        <div class="runner-top-bar">
-          <div style="min-width: 0;">
-            <div id="runner-routine-name" class="runner-routine-name">Routine</div>
-            <div id="runner-step-counter" class="runner-step-counter">Step 1 of 1</div>
-          </div>
-          <button id="btn-runner-exit" class="btn btn-secondary btn-sm" type="button">Quit</button>
+      <header class="sticky-header">
+        <button id="btn-runner-exit" class="btn btn-secondary btn-sm" type="button">✕ Exit</button>
+        <div style="min-width: 0; text-align: center; flex: 1;">
+          <div id="runner-routine-name" class="header-title">Routine</div>
+          <div id="runner-step-counter" style="font-size: 0.72rem; color: var(--text-muted); font-weight: 700;">Step 1</div>
         </div>
-        <div class="progress-track">
-          <div id="runner-progress-fill" class="progress-fill"></div>
-        </div>
+        <span style="width: 62px;"></span>
+      </header>
+
+      <div class="progress-track">
+        <div id="runner-progress-fill" class="progress-fill"></div>
       </div>
 
-      <div class="runner-middle">
+      <main class="runner-main">
         <span id="runner-badge" class="badge badge-emerald">⏱️ Timer</span>
-        <h2 id="runner-step-title" class="runner-step-title">Step Name</h2>
+        <h2 id="runner-step-title" class="runner-step-title">Step Title</h2>
         <div id="runner-notes-pill" class="runner-notes-pill hidden"></div>
 
         <div id="runner-image-wrap" class="runner-image-wrap hidden">
           <img id="runner-step-image" src="" alt="Step reference" />
         </div>
 
-        <div id="runner-big-display" class="runner-big-display timer">00:30</div>
+        <div id="runner-big-display" class="runner-big-display">00:30</div>
         <div id="runner-sub-label" class="runner-sub-label">Running</div>
 
-        <div id="runner-time-adjust" class="time-adjust-row">
+        <div id="runner-time-adjust" class="time-adjust-row hidden">
           <button type="button" class="time-adj-btn" data-adjust="-10">-10s</button>
           <button type="button" class="time-adj-btn" data-adjust="10">+10s</button>
-          <button type="button" class="time-adj-btn" data-adjust="30">+30s</button>
         </div>
-      </div>
 
-      <div class="runner-footer">
-        <div class="up-next-bar">
+        <div class="up-next-card">
           <div style="min-width: 0;">
-            <div id="runner-up-next-label" class="up-next-label">Up Next</div>
-            <div id="runner-up-next-name" class="up-next-name">—</div>
+            <div id="runner-up-next-label" class="field-label" style="margin-bottom: 2px;">Up Next</div>
+            <div id="runner-up-next-name" style="font-size: 0.9rem; font-weight: 800;">—</div>
           </div>
-          <span id="runner-up-next-meta" class="badge badge-muted"></span>
+          <span id="runner-up-next-meta" style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; font-weight: 800; color: var(--text-muted);"></span>
         </div>
+      </main>
 
-        <div id="footer-ready" class="footer-grid single hidden">
-          <button id="btn-ready-skip" class="btn btn-secondary btn-lg" type="button">Skip Countdown →</button>
+      <footer class="runner-footer">
+        <div id="footer-ready" class="hidden">
+          <button id="btn-ready-skip" class="btn btn-indigo" type="button" style="width: 100%;">Skip Countdown →</button>
         </div>
-
-        <div id="footer-timer" class="footer-grid hidden">
-          <button id="btn-prev-timer" class="btn btn-secondary" type="button">← Prev</button>
+        <div id="footer-timer" class="footer-grid-3 hidden">
+          <button id="btn-prev-timer" class="btn btn-secondary" type="button">←</button>
           <button id="btn-timer-toggle" class="btn btn-emerald" type="button">Pause</button>
-          <button id="btn-next-timer" class="btn btn-secondary" type="button">Next →</button>
+          <button id="btn-next-timer" class="btn btn-secondary" type="button">Skip →</button>
         </div>
-
-        <div id="footer-rest" class="footer-grid two hidden">
+        <div id="footer-rest" class="footer-grid-2 hidden">
           <button id="btn-rest-toggle" class="btn btn-secondary" type="button">Pause</button>
-          <button id="btn-rest-skip" class="btn btn-sky" type="button">Skip Rest →</button>
+          <button id="btn-rest-skip" class="btn btn-indigo" type="button">Skip Rest →</button>
         </div>
-
-        <div id="footer-reps" class="footer-grid two hidden">
+        <div id="footer-reps" class="footer-grid-2 hidden">
           <button id="btn-prev-reps" class="btn btn-secondary" type="button">← Prev</button>
-          <button id="btn-reps-done" class="btn btn-indigo" type="button">Complete / Next →</button>
+          <button id="btn-reps-done" class="btn btn-emerald" type="button">Done →</button>
         </div>
-      </div>
+      </footer>
     </section>
 
     <!-- ===================================================================
-         VIEW 4: COMPLETE SCREEN (#view-complete)
+         VIEW 4: COMPLETION SCREEN (#view-complete)
          =================================================================== -->
     <section id="view-complete" class="view">
-      <div class="runner-top">
-        <div class="runner-top-bar">
-          <div class="runner-routine-name">Complete</div>
-          <span class="badge badge-emerald">Done</span>
-        </div>
-        <div class="progress-track">
-          <div class="progress-fill" style="width: 100%; background: var(--emerald);"></div>
-        </div>
-      </div>
-
-      <div class="runner-middle">
+      <main class="complete-main">
         <div class="complete-icon" aria-hidden="true">✓</div>
-        <h2 style="font-size: 1.65rem; font-weight: 900; letter-spacing: -0.02em;">Routine Complete!</h2>
-        <p id="complete-routine-name" style="color: var(--text-muted); font-size: 0.95rem; font-weight: 600;"></p>
-        <span id="complete-count-badge" class="badge badge-emerald">✓ Completed 1 time</span>
+        <div>
+          <div class="badge badge-emerald" style="margin-bottom: 8px;">Routine Complete</div>
+          <h2 id="complete-routine-name" class="runner-step-title">Awesome Work</h2>
+        </div>
+        <span id="complete-count-badge" class="badge badge-indigo">✓ Completed 1 time</span>
+
         <div class="complete-stats">
           <div class="stat-box">
             <div id="complete-elapsed" class="stat-val">00:00</div>
-            <div class="stat-lbl">Total Time</div>
+            <div class="stat-lbl">Elapsed</div>
           </div>
           <div class="stat-box">
             <div id="complete-steps" class="stat-val">0</div>
-            <div class="stat-lbl">Steps Done</div>
+            <div class="stat-lbl">Steps</div>
           </div>
         </div>
-      </div>
 
-      <div class="runner-footer">
-        <button id="btn-complete-again" class="btn btn-emerald btn-lg" type="button" style="width: 100%;">Run Again</button>
-        <button id="btn-complete-home" class="btn btn-secondary btn-lg" type="button" style="width: 100%;">Back to Home</button>
-      </div>
+        <div style="width: 100%; display: flex; flex-direction: column; gap: 10px; margin-top: 8px;">
+          <button id="btn-complete-history" class="btn btn-indigo" type="button" style="width: 100%;">🛂 View Passport</button>
+          <button id="btn-complete-again" class="btn btn-emerald" type="button" style="width: 100%;">↺ Run Again</button>
+          <button id="btn-complete-home" class="btn btn-secondary" type="button" style="width: 100%;">Back to Home</button>
+        </div>
+      </main>
     </section>
 
     <!-- ===================================================================
-         VIEW 5: FULL-PAGE SETTINGS (#view-settings)
+         VIEW 5: PASSPORT STAMP BOOK (#view-history)
+         =================================================================== -->
+    <section id="view-history" class="view">
+      <header class="sticky-header">
+        <button id="btn-history-back" class="btn btn-secondary btn-sm" type="button">← Back</button>
+        <h2 class="header-title">Passport</h2>
+        <span style="width: 66px;"></span>
+      </header>
+
+      <main id="history-list" class="history-list"></main>
+    </section>
+
+    <!-- ===================================================================
+         VIEW 6: SETTINGS (#view-settings)
          =================================================================== -->
     <section id="view-settings" class="view">
       <header class="sticky-header">
@@ -1434,132 +1500,121 @@
       </header>
 
       <div class="page-body">
-        <div class="card-panel accordion-card" data-accordion="ready">
-          <button type="button" class="accordion-header" aria-expanded="false">
-            <span style="color: var(--indigo-light);">Get Ready Countdown</span>
-            <span class="accordion-chevron" aria-hidden="true">▾</span>
-          </button>
-          <div class="accordion-body">
-            <div class="toggle-row">
-              <div>
-                <div style="font-size: 0.88rem; font-weight: 700;">Enable Get Ready</div>
-                <div style="font-size: 0.72rem; color: var(--text-muted);">Countdown before Step 1 starts</div>
+        <div class="settings-bottom-stack">
+          <div class="card-panel accordion-card" data-accordion="ready">
+            <button type="button" class="accordion-header" aria-expanded="false">
+              <span style="color: var(--indigo-light);">Get Ready Countdown</span>
+              <span class="accordion-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div class="accordion-body">
+              <div class="toggle-row">
+                <div>
+                  <div style="font-size: 0.88rem; font-weight: 700;">Enable Get Ready</div>
+                  <div style="font-size: 0.72rem; color: var(--text-muted);">Countdown before Step 1 starts</div>
+                </div>
+                <label class="switch indigo">
+                  <input id="setting-ready-enabled" type="checkbox" />
+                  <span class="slider"></span>
+                </label>
               </div>
-              <label class="switch indigo">
-                <input id="setting-ready-enabled" type="checkbox" />
-                <span class="slider"></span>
-              </label>
-            </div>
-            <div class="preset-row">
-              <button type="button" class="preset-btn ready-preset" data-ready-sec="3">3s</button>
-              <button type="button" class="preset-btn ready-preset" data-ready-sec="5">5s</button>
-              <button type="button" class="preset-btn ready-preset" data-ready-sec="10">10s</button>
+              <div class="preset-row">
+                <button type="button" class="preset-btn ready-preset" data-ready-sec="3">3s</button>
+                <button type="button" class="preset-btn ready-preset" data-ready-sec="5">5s</button>
+                <button type="button" class="preset-btn ready-preset" data-ready-sec="10">10s</button>
+              </div>
             </div>
           </div>
-        </div>
 
-        <div class="card-panel accordion-card" data-accordion="rest">
-          <button type="button" class="accordion-header" aria-expanded="false">
-            <span style="color: var(--sky-light);">Default Rest Between Steps</span>
-            <span class="accordion-chevron" aria-hidden="true">▾</span>
-          </button>
-          <div class="accordion-body">
-            <div class="toggle-row" style="margin-bottom: 12px;">
-              <div>
-                <div style="font-size: 0.88rem; font-weight: 700;">Auto-add rest</div>
-                <div style="font-size: 0.72rem; color: var(--text-muted);">Insert ❤️ Rest card when adding steps</div>
+          <div class="card-panel accordion-card" data-accordion="rest">
+            <button type="button" class="accordion-header" aria-expanded="false">
+              <span style="color: var(--sky-light);">Default Rest Between Steps</span>
+              <span class="accordion-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div class="accordion-body">
+              <div class="toggle-row" style="margin-bottom: 12px;">
+                <div>
+                  <div style="font-size: 0.88rem; font-weight: 700;">Auto-add rest</div>
+                  <div style="font-size: 0.72rem; color: var(--text-muted);">Insert Rest card when adding steps</div>
+                </div>
+                <label class="switch sky">
+                  <input id="setting-auto-rest" type="checkbox" />
+                  <span class="slider"></span>
+                </label>
               </div>
-              <label class="switch sky">
-                <input id="setting-auto-rest" type="checkbox" />
-                <span class="slider"></span>
-              </label>
-            </div>
-            <div class="toggle-row">
-              <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted);">Duration (sec)</span>
-              <div class="stepper-inline">
-                <button id="btn-setting-rest-minus" class="stepper-btn" type="button">-5s</button>
-                <input id="setting-rest-seconds" class="num-input" type="number" min="5" max="600" value="30" style="width: 72px; text-align: center; padding: 7px;" />
-                <button id="btn-setting-rest-plus" class="stepper-btn" type="button">+5s</button>
+              <div class="toggle-row">
+                <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted);">Duration (sec)</span>
+                <div class="stepper-inline">
+                  <button id="btn-setting-rest-minus" class="stepper-btn" type="button">-5s</button>
+                  <input id="setting-rest-seconds" class="num-input" type="number" min="5" max="600" value="30" style="width: 72px; text-align: center; padding: 7px;" />
+                  <button id="btn-setting-rest-plus" class="stepper-btn" type="button">+5s</button>
+                </div>
               </div>
-            </div>
-            <div class="preset-row">
-              <button type="button" class="preset-btn sky rest-preset" data-rest-sec="15">15s</button>
-              <button type="button" class="preset-btn sky rest-preset" data-rest-sec="30">30s</button>
-              <button type="button" class="preset-btn sky rest-preset" data-rest-sec="45">45s</button>
-              <button type="button" class="preset-btn sky rest-preset" data-rest-sec="60">60s</button>
-              <button type="button" class="preset-btn sky rest-preset" data-rest-sec="90">90s</button>
+              <div class="preset-row">
+                <button type="button" class="preset-btn sky rest-preset" data-rest-sec="15">15s</button>
+                <button type="button" class="preset-btn sky rest-preset" data-rest-sec="30">30s</button>
+                <button type="button" class="preset-btn sky rest-preset" data-rest-sec="45">45s</button>
+                <button type="button" class="preset-btn sky rest-preset" data-rest-sec="60">60s</button>
+                <button type="button" class="preset-btn sky rest-preset" data-rest-sec="90">90s</button>
+              </div>
             </div>
           </div>
-        </div>
 
-        <div class="card-panel accordion-card" data-accordion="audio">
-          <button type="button" class="accordion-header" aria-expanded="false">
-            <span style="color: var(--emerald);">Audio &amp; Haptics</span>
-            <span class="accordion-chevron" aria-hidden="true">▾</span>
-          </button>
-          <div class="accordion-body">
-            <div class="toggle-row" style="margin-bottom: 10px;">
-              <div>
-                <div style="font-size: 0.88rem; font-weight: 700;">Sound alerts</div>
-                <div style="font-size: 0.72rem; color: var(--text-muted);">Chimes &amp; countdown beeps</div>
+          <div class="card-panel accordion-card" data-accordion="audio">
+            <button type="button" class="accordion-header" aria-expanded="false">
+              <span style="color: var(--emerald-light);">Audio &amp; Haptics</span>
+              <span class="accordion-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div class="accordion-body">
+              <div class="toggle-row" style="margin-bottom: 10px;">
+                <div>
+                  <div style="font-size: 0.88rem; font-weight: 700;">Sound alerts</div>
+                  <div style="font-size: 0.72rem; color: var(--text-muted);">Chimes &amp; countdown beeps</div>
+                </div>
+                <label class="switch">
+                  <input id="setting-sound" type="checkbox" />
+                  <span class="slider"></span>
+                </label>
               </div>
-              <label class="switch">
-                <input id="setting-sound" type="checkbox" />
-                <span class="slider"></span>
-              </label>
-            </div>
-            <div class="toggle-row" style="padding-top: 10px; border-top: 1px solid rgba(148, 163, 184, 0.12);">
-              <div>
-                <div style="font-size: 0.88rem; font-weight: 700;">Vibration feedback</div>
-                <div style="font-size: 0.72rem; color: var(--text-muted);">Haptic buzz on supported devices</div>
+              <div class="toggle-row" style="padding-top: 10px; border-top: 1px solid rgba(148, 163, 184, 0.12);">
+                <div>
+                  <div style="font-size: 0.88rem; font-weight: 700;">Vibration feedback</div>
+                  <div style="font-size: 0.72rem; color: var(--text-muted);">Haptic buzz on supported devices</div>
+                </div>
+                <label class="switch">
+                  <input id="setting-vibrate" type="checkbox" />
+                  <span class="slider"></span>
+                </label>
               </div>
-              <label class="switch">
-                <input id="setting-vibrate" type="checkbox" />
-                <span class="slider"></span>
-              </label>
+              <button id="btn-test-sound" class="btn btn-secondary" type="button" style="width: 100%; margin-top: 12px;">🔊 Test Sound</button>
             </div>
-            <button id="btn-test-sound" class="btn btn-secondary" type="button" style="width: 100%; margin-top: 12px;">🔊 Test Sound</button>
           </div>
-        </div>
 
-        <div class="card-panel accordion-card" data-accordion="history">
-          <button type="button" class="accordion-header" aria-expanded="false">
-            <span style="color: var(--emerald);">Completion History</span>
-            <span class="accordion-chevron" aria-hidden="true">▾</span>
-          </button>
-          <div class="accordion-body">
-            <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 12px;">
-              Reset the emerald completion tick counter back to zero on every routine.
-            </p>
-            <button id="btn-reset-all-counts" class="btn btn-danger" type="button" style="width: 100%;">↺ Reset All Completion Counts</button>
-          </div>
-        </div>
-
-        <div class="card-panel accordion-card" data-accordion="backup">
-          <button type="button" class="accordion-header" aria-expanded="false">
-            <span style="color: var(--indigo-light);">Backup &amp; Restore</span>
-            <span class="accordion-chevron" aria-hidden="true">▾</span>
-          </button>
-          <div class="accordion-body">
-            <p style="font-size: 0.76rem; color: var(--text-muted); margin-bottom: 12px;">
-              Export all routines (including images &amp; view modes) and settings as a single JSON backup.
-            </p>
-            <div class="field-label">Import Mode</div>
-            <div class="segmented" style="grid-template-columns: 1fr 1fr; margin-bottom: 12px;">
-              <button type="button" id="btn-import-mode-merge" class="seg-btn reps active">Merge</button>
-              <button type="button" id="btn-import-mode-replace" class="seg-btn timer">Replace</button>
-            </div>
-            <div class="two-col" style="margin-bottom: 12px;">
-              <button id="btn-export-json" class="btn btn-emerald btn-sm" type="button">↓ Export JSON</button>
-              <button id="btn-import-json" class="btn btn-indigo btn-sm" type="button">↑ Import JSON</button>
-              <input id="input-import-file" type="file" accept=".json,application/json" class="hidden" />
-            </div>
-            <div style="padding-top: 10px; border-top: 1px solid rgba(148, 163, 184, 0.12);">
-              <label for="textarea-backup-json" class="field-label">Copy / Paste JSON Fallback</label>
-              <textarea id="textarea-backup-json" class="notes-input" rows="3" placeholder="Paste exported StepFlow JSON here..." style="font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.72rem; margin-bottom: 8px;"></textarea>
-              <div class="two-col">
-                <button id="btn-copy-backup" class="btn btn-secondary btn-sm" type="button">Copy JSON</button>
-                <button id="btn-import-pasted" class="btn btn-secondary btn-sm" type="button" style="color: var(--indigo-light);">Import Pasted JSON</button>
+          <div class="card-panel accordion-card" data-accordion="backup">
+            <button type="button" class="accordion-header" aria-expanded="false">
+              <span style="color: var(--indigo-light);">Backup &amp; Restore</span>
+              <span class="accordion-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div class="accordion-body">
+              <p style="font-size: 0.76rem; color: var(--text-muted); margin-bottom: 12px;">
+                Export all routines (including images), settings, and Passport stamps as JSON.
+              </p>
+              <div class="field-label">Import Mode</div>
+              <div class="segmented" style="grid-template-columns: 1fr 1fr; margin-bottom: 12px;">
+                <button type="button" id="btn-import-mode-merge" class="seg-btn reps active">Merge</button>
+                <button type="button" id="btn-import-mode-replace" class="seg-btn timer">Replace</button>
+              </div>
+              <div class="two-col" style="margin-bottom: 12px;">
+                <button id="btn-export-json" class="btn btn-emerald btn-sm" type="button">↓ Export JSON</button>
+                <button id="btn-import-json" class="btn btn-indigo btn-sm" type="button">↑ Import JSON</button>
+                <input id="input-import-file" type="file" accept=".json,application/json" class="hidden" />
+              </div>
+              <div style="padding-top: 10px; border-top: 1px solid rgba(148, 163, 184, 0.12);">
+                <label for="textarea-backup-json" class="field-label">Copy / Paste JSON</label>
+                <textarea id="textarea-backup-json" class="notes-input" rows="3" placeholder="Paste exported StepFlow JSON here..." style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.72rem; margin-bottom: 8px;"></textarea>
+                <div class="two-col">
+                  <button id="btn-copy-backup" class="btn btn-secondary btn-sm" type="button">Copy JSON</button>
+                  <button id="btn-import-pasted" class="btn btn-secondary btn-sm" type="button" style="color: var(--indigo-light);">Import Pasted</button>
+                </div>
               </div>
             </div>
           </div>
@@ -1568,9 +1623,7 @@
     </section>
   </div>
 
-  <!-- =====================================================================
-       SHARED IN-APP CONFIRMATION MODAL (#modal-confirm)
-       ===================================================================== -->
+  <!-- CONFIRMATION MODAL -->
   <div id="modal-confirm" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
     <div class="modal-box">
       <h3 id="confirm-title" style="font-size: 1.05rem; font-weight: 800;">Are you sure?</h3>
@@ -1598,10 +1651,11 @@
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       /* =======================================================================
-         1. CONSTANTS, DEFAULTS & SAFE STORAGE WRAPPER
+         1. CONSTANTS, DEFAULTS & SAFE STORAGE
          ======================================================================= */
       const STORAGE_KEY_ROUTINES = 'stepflow_v2_routines';
       const STORAGE_KEY_SETTINGS = 'stepflow_v2_settings';
+      const STORAGE_KEY_HISTORY  = 'stepflow_v2_history';
 
       const DEFAULT_SETTINGS = {
         readyEnabled: true,
@@ -1645,10 +1699,12 @@
          2. APP STATE
          ======================================================================= */
       let routines = [];
+      let historyLog = [];
       let settings = { ...DEFAULT_SETTINGS };
       let editingRoutineId = null;
       let draftSteps = [];
       let expandedStepIds = new Set();
+      let selectedStampId = null;
       let importMode = 'merge';
       let confirmHandler = null;
 
@@ -1662,7 +1718,7 @@
       let audioCtx = null;
 
       /* =======================================================================
-         3. HELPERS & WEB AUDIO API
+         3. UTILITIES & AUDIO
          ======================================================================= */
       function uid() {
         return 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
@@ -1678,26 +1734,40 @@
         }[ch]));
       }
 
-      function formatMMSS(sec) {
-        const s = Math.max(0, Math.floor(sec));
-        const m = Math.floor(s / 60);
-        const r = s % 60;
-        return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+      function formatMMSS(totalSeconds) {
+        const sec = Math.max(0, Math.round(Number(totalSeconds) || 0));
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
       }
 
-      function getEditorAutoRestSeconds() {
-        return settings.autoRestByDefault
-          ? (parseInt(settings.defaultRestSeconds, 10) || 30)
-          : 0;
+      function formatStampParts(isoString) {
+        try {
+          const d = new Date(isoString);
+          if (isNaN(d.getTime())) {
+            return { date: String(isoString || ''), time: '' };
+          }
+          const day = String(d.getDate()).padStart(2, '0');
+          const month = d.toLocaleDateString(undefined, { month: 'short' }).toUpperCase();
+          const year = d.getFullYear();
+          const hours = String(d.getHours()).padStart(2, '0');
+          const mins = String(d.getMinutes()).padStart(2, '0');
+          return {
+            date: `${day} ${month} ${year}`,
+            time: `${hours}:${mins}`
+          };
+        } catch (e) {
+          return { date: String(isoString || ''), time: '' };
+        }
       }
 
-      function syncEditorRestUI() {
-        const hint = byId('add-step-rest-hint');
-        if (!hint) return;
-        const effRest = getEditorAutoRestSeconds();
-        hint.textContent = effRest > 0
-          ? `Auto-adds a ${effRest}s ❤️ Rest card before each new Timer or Reps step`
-          : 'Auto-add rest is off (change in Settings)';
+      function hashStampSeed(str) {
+        let hash = 0;
+        const s = String(str || '');
+        for (let i = 0; i < s.length; i += 1) {
+          hash = ((hash << 5) - hash + s.charCodeAt(i)) | 0;
+        }
+        return Math.abs(hash);
       }
 
       function estimateRoutineSeconds(routine) {
@@ -1735,9 +1805,7 @@
             const Ctx = window.AudioContext || window.webkitAudioContext;
             if (Ctx) audioCtx = new Ctx();
           }
-          if (audioCtx && audioCtx.state === 'suspended') {
-            audioCtx.resume();
-          }
+          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
           return audioCtx;
         } catch (e) {
           return null;
@@ -1771,23 +1839,9 @@
         } catch (e) {}
       }
 
-      function cueTick() {
-        playTone(880, 0, 0.1, 'sine', 0.13);
-        buzz(25);
-      }
-
-      function cueStepTransition() {
-        playTone(587.33, 0, 0.18, 'triangle', 0.18);
-        playTone(880, 0.11, 0.28, 'triangle', 0.18);
-        buzz([70, 40, 70]);
-      }
-
-      function cueRestStart() {
-        playTone(440, 0, 0.22, 'sine', 0.16);
-        playTone(554.37, 0.12, 0.28, 'sine', 0.14);
-        buzz(60);
-      }
-
+      function cueTick() { playTone(880, 0, 0.1, 'sine', 0.13); buzz(25); }
+      function cueStepTransition() { playTone(587.33, 0, 0.18, 'triangle', 0.18); playTone(880, 0.11, 0.28, 'triangle', 0.18); buzz([70, 40, 70]); }
+      function cueRestStart() { playTone(440, 0, 0.22, 'sine', 0.16); playTone(554.37, 0.12, 0.28, 'sine', 0.14); buzz(60); }
       function cueComplete() {
         playTone(523.25, 0, 0.45, 'triangle', 0.18);
         playTone(659.25, 0.1, 0.45, 'triangle', 0.18);
@@ -1807,13 +1861,8 @@
               let h = img.height;
               const limit = maxDim || 480;
               if (w > limit || h > limit) {
-                if (w >= h) {
-                  h = Math.round((h * limit) / w);
-                  w = limit;
-                } else {
-                  w = Math.round((w * limit) / h);
-                  h = limit;
-                }
+                if (w >= h) { h = Math.round((h * limit) / w); w = limit; }
+                else { w = Math.round((w * limit) / h); h = limit; }
               }
               const canvas = document.createElement('canvas');
               canvas.width = w;
@@ -1828,7 +1877,7 @@
       }
 
       /* =======================================================================
-         4. DATA PERSISTENCE
+         4. DATA NORMALIZATION & PERSISTENCE
          ======================================================================= */
       function normalizeStep(s, idx) {
         const type = s && (s.type === 'reps' || s.type === 'rest') ? s.type : 'timer';
@@ -1849,22 +1898,28 @@
           id: (r && r.id) ? String(r.id) : uid(),
           title: (r && typeof r.title === 'string' && r.title.trim()) ? r.title.trim() : 'Untitled Routine',
           notes: (r && typeof r.notes === 'string') ? r.notes : '',
-          restOverrideEnabled: Boolean(r && r.restOverrideEnabled),
-          restOverrideSeconds: Math.max(5, Math.min(600, parseInt(r && r.restOverrideSeconds, 10) || 30)),
           viewMode: (r && r.viewMode === 'compact') ? 'compact' : 'full',
           completedCount: Math.max(0, Math.floor(Number(r && r.completedCount) || 0)),
           steps: steps.length ? steps : [normalizeStep({ type: 'timer', title: 'Step 1', duration: 30 }, 0)]
         };
       }
 
+      function normalizeHistoryStamp(h) {
+        return {
+          id: (h && h.id) ? String(h.id) : uid(),
+          routineId: (h && h.routineId) ? String(h.routineId) : '',
+          routineTitle: (h && typeof h.routineTitle === 'string' && h.routineTitle.trim()) ? h.routineTitle.trim() : 'Untitled Routine',
+          completedAt: (h && typeof h.completedAt === 'string' && h.completedAt) ? h.completedAt : new Date().toISOString(),
+          elapsedSeconds: Math.max(0, Math.round(Number(h && h.elapsedSeconds) || 0)),
+          stepCount: Math.max(0, Math.floor(Number(h && h.stepCount) || 0))
+        };
+      }
+
       function loadData() {
         const rawSettings = safeGetStorage(STORAGE_KEY_SETTINGS);
         if (rawSettings) {
-          try {
-            settings = { ...DEFAULT_SETTINGS, ...JSON.parse(rawSettings) };
-          } catch (e) {
-            settings = { ...DEFAULT_SETTINGS };
-          }
+          try { settings = { ...DEFAULT_SETTINGS, ...JSON.parse(rawSettings) }; }
+          catch (e) { settings = { ...DEFAULT_SETTINGS }; }
         }
 
         const rawRoutines = safeGetStorage(STORAGE_KEY_ROUTINES);
@@ -1879,39 +1934,45 @@
             routines = [];
           }
         }
+
+        const rawHistory = safeGetStorage(STORAGE_KEY_HISTORY);
+        if (rawHistory === null) {
+          historyLog = [];
+          saveHistory();
+        } else {
+          try {
+            const parsed = JSON.parse(rawHistory);
+            historyLog = Array.isArray(parsed) ? parsed.map(normalizeHistoryStamp) : [];
+          } catch (e) {
+            historyLog = [];
+          }
+        }
       }
 
-      function saveRoutines() {
-        return safeSetStorage(STORAGE_KEY_ROUTINES, JSON.stringify(routines));
-      }
-
-      function saveSettings() {
-        return safeSetStorage(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
-      }
+      function saveRoutines() { return safeSetStorage(STORAGE_KEY_ROUTINES, JSON.stringify(routines)); }
+      function saveSettings() { return safeSetStorage(STORAGE_KEY_SETTINGS, JSON.stringify(settings)); }
+      function saveHistory()  { return safeSetStorage(STORAGE_KEY_HISTORY, JSON.stringify(historyLog)); }
 
       /* =======================================================================
-         5. CONFIRMATION MODAL
+         5. CONFIRM MODAL
          ======================================================================= */
       function openConfirm(title, message, okText, onConfirm) {
-        const titleEl = byId('confirm-title');
-        const msgEl = byId('confirm-message');
-        const okEl = byId('btn-confirm-ok');
-        const modalEl = byId('modal-confirm');
-        if (titleEl) titleEl.textContent = title;
-        if (msgEl) msgEl.textContent = message;
-        if (okEl) okEl.textContent = okText || 'Confirm';
+        if (byId('confirm-title')) byId('confirm-title').textContent = title;
+        if (byId('confirm-message')) byId('confirm-message').textContent = message;
+        if (byId('btn-confirm-ok')) byId('btn-confirm-ok').textContent = okText || 'Confirm';
         confirmHandler = onConfirm;
-        if (modalEl) modalEl.classList.add('open');
+        const m = byId('modal-confirm');
+        if (m) m.classList.add('open');
       }
 
       function closeConfirm() {
         confirmHandler = null;
-        const modalEl = byId('modal-confirm');
-        if (modalEl) modalEl.classList.remove('open');
+        const m = byId('modal-confirm');
+        if (m) m.classList.remove('open');
       }
 
       /* =======================================================================
-         6. HOME VIEW RENDERING
+         6. HOME & PASSPORT RENDERERS
          ======================================================================= */
       function renderHome() {
         const listEl = byId('routines-list');
@@ -1919,6 +1980,7 @@
         listEl.innerHTML = '';
 
         if (!routines.length) {
+          listEl.innerHTML = '<div class="home-empty">No routines yet. Tap <strong>+</strong> to create your first routine.</div>';
           return;
         }
 
@@ -1929,9 +1991,8 @@
           const card = document.createElement('article');
           card.className = 'routine-card';
 
-          const notesTrimmed = (routine.notes || '').trim();
-          const notesHtml = notesTrimmed
-            ? `<div class="routine-notes">${escapeHtml(notesTrimmed)}</div>`
+          const notesHtml = (routine.notes || '').trim()
+            ? `<div class="routine-notes">${escapeHtml(routine.notes.trim())}</div>`
             : '';
 
           let bodyHtml = '';
@@ -1946,15 +2007,16 @@
             `;
           } else {
             const itemsHtml = routine.steps.map((s, sIdx) => {
-              const icon = s.type === 'reps' ? '🔁' : (s.type === 'rest' ? '❤️' : '⏱️');
+              const icon = s.type === 'reps' ? '🔁' : (s.type === 'rest' ? 'Rest' : '⏱️');
               const meta = s.type === 'reps' ? `${s.reps} reps` : formatMMSS(s.duration);
               const sNotes = (s.notes || '').trim();
+              const prefix = s.type === 'rest' ? '' : `${icon} `;
               return `
                 <div class="step-full-item">
                   <div class="step-full-row">
                     <div class="step-full-left">
                       <span class="step-full-num">${sIdx + 1}.</span>
-                      <span class="step-full-name">${icon} ${escapeHtml(s.title || 'Step')}</span>
+                      <span class="step-full-name">${prefix}${escapeHtml(s.title || 'Step')}</span>
                     </div>
                     <span class="step-full-meta ${s.type}">${meta}</span>
                   </div>
@@ -1970,13 +2032,20 @@
             const showCount = Math.min(routine.completedCount, 20);
             const ticks = Array.from({ length: showCount }, () => '<span class="tick-chip" aria-hidden="true">✓</span>').join('');
             const overflow = routine.completedCount > 20 ? `<span class="tick-overflow">×${routine.completedCount}</span>` : '';
+            const resetBtnHtml = isCompact
+              ? ''
+              : `<button type="button" class="btn-reset-ticks" data-act="reset-count" data-id="${escapeHtml(routine.id)}">↺ Reset</button>`;
             completionHtml = `
-              <div class="completion-row" aria-label="Completed ${routine.completedCount} times">
+              <div class="completion-row">
                 <div class="completion-ticks">${ticks}${overflow}</div>
-                <button type="button" class="btn-reset-ticks" data-act="reset-count" data-id="${escapeHtml(routine.id)}">↺ Reset</button>
+                ${resetBtnHtml}
               </div>
             `;
           }
+
+          const toggleIconSvg = isCompact
+            ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>`
+            : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"></polyline></svg>`;
 
           card.innerHTML = `
             <div class="routine-card-top">
@@ -1987,8 +2056,8 @@
               <div class="routine-card-controls">
                 <button type="button" class="mini-btn" data-act="move-up" data-id="${escapeHtml(routine.id)}" ${isFirst ? 'disabled' : ''} aria-label="Move routine up">↑</button>
                 <button type="button" class="mini-btn" data-act="move-down" data-id="${escapeHtml(routine.id)}" ${isLast ? 'disabled' : ''} aria-label="Move routine down">↓</button>
-                <button type="button" class="card-view-btn" data-act="toggle-view" data-id="${escapeHtml(routine.id)}">
-                  ${isCompact ? 'Full ▾' : 'Compact ▴'}
+                <button type="button" class="card-view-btn" data-act="toggle-view" data-id="${escapeHtml(routine.id)}" aria-label="${isCompact ? 'Expand routine' : 'Collapse routine'}" title="${isCompact ? 'Expand routine' : 'Collapse routine'}">
+                  ${toggleIconSvg}
                 </button>
               </div>
             </div>
@@ -2004,27 +2073,68 @@
         });
       }
 
+      function renderHistory() {
+        const listEl = byId('history-list');
+        if (!listEl) return;
+        listEl.innerHTML = '';
+
+        if (!historyLog.length) {
+          listEl.innerHTML = '<div class="history-empty">No passport stamps yet. Complete a routine to ink your first stamp.</div>';
+          return;
+        }
+
+        const inks = ['ink-emerald', 'ink-sky', 'ink-amber', 'ink-rose', 'ink-indigo', 'ink-teal'];
+        const shapes = ['shape-circle', 'shape-ticket', 'shape-pill', ''];
+        const kickers = ['COMPLETED', 'VERIFIED', 'LOGGED', 'STAMPED'];
+
+        historyLog.forEach((stamp, idx) => {
+          const seed = hashStampSeed(`${stamp.id}_${stamp.routineTitle}_${idx}`);
+          const inkClass = inks[seed % inks.length];
+          const shapeClass = shapes[(seed + idx) % shapes.length];
+          const kicker = kickers[seed % kickers.length];
+          const rotation = ((seed % 11) - 5) * 1.1;
+          const parts = formatStampParts(stamp.completedAt);
+
+          const badge = document.createElement('article');
+          const isSelected = selectedStampId === stamp.id;
+          badge.className = `passport-stamp ${inkClass} ${shapeClass}${isSelected ? ' selected' : ''}`.trim();
+          badge.dataset.stampId = stamp.id;
+          badge.style.transform = `rotate(${rotation.toFixed(1)}deg)`;
+          badge.setAttribute('aria-label', `${stamp.routineTitle} completed on ${parts.date}${parts.time ? ' at ' + parts.time : ''}`);
+          badge.setAttribute('aria-pressed', String(isSelected));
+
+          const elapsedHtml = stamp.elapsedSeconds > 0
+            ? `<div class="stamp-elapsed">${formatMMSS(stamp.elapsedSeconds)}</div>`
+            : '';
+
+          badge.innerHTML = `
+            <div class="stamp-kicker">${kicker}</div>
+            <div class="stamp-title">${escapeHtml(stamp.routineTitle)}</div>
+            <div class="stamp-divider" aria-hidden="true"></div>
+            <div class="stamp-date">${escapeHtml(parts.date)}</div>
+            ${parts.time ? `<div class="stamp-time">${escapeHtml(parts.time)}</div>` : ''}
+            ${elapsedHtml}
+            <button type="button" class="stamp-delete-btn" data-delete-stamp="${escapeHtml(stamp.id)}" aria-label="Delete stamp for ${escapeHtml(stamp.routineTitle)}">Delete</button>
+          `;
+          listEl.appendChild(badge);
+        });
+      }
+
       /* =======================================================================
-         7. ROUTINE BUILDER / EDITOR
+         7. EDITOR
          ======================================================================= */
       function openEditor(routine) {
         editingRoutineId = routine ? routine.id : null;
-        const heading = byId('editor-heading');
-        const titleInput = byId('input-routine-title');
-        const notesInput = byId('input-routine-notes');
-        if (heading) heading.textContent = routine ? 'Edit Routine' : 'New Routine';
-        if (titleInput) titleInput.value = routine ? routine.title : '';
-        if (notesInput) notesInput.value = routine ? (routine.notes || '') : '';
-        syncEditorRestUI();
+        if (byId('editor-heading')) byId('editor-heading').textContent = routine ? 'Edit Routine' : 'New Routine';
+        if (byId('input-routine-title')) byId('input-routine-title').value = routine ? routine.title : '';
+        if (byId('input-routine-notes')) byId('input-routine-notes').value = routine ? (routine.notes || '') : '';
 
         draftSteps = routine
           ? routine.steps.map((s) => ({ ...s }))
           : [normalizeStep({ type: 'timer', title: 'Warmup', duration: 30 }, 0)];
 
         expandedStepIds = new Set();
-        if (!routine && draftSteps[0]) {
-          expandedStepIds.add(draftSteps[0].id);
-        }
+        if (!routine && draftSteps[0]) expandedStepIds.add(draftSteps[0].id);
 
         renderEditorSteps();
         showView('view-editor');
@@ -2033,10 +2143,10 @@
       function updateCompactSummaryEl(card, step, idx) {
         const titleEl = card.querySelector('.step-compact-title');
         const metaEl = card.querySelector('.step-compact-meta');
-        const icon = step.type === 'reps' ? '🔁' : (step.type === 'rest' ? '❤️' : '⏱️');
+        const icon = step.type === 'reps' ? '🔁' : (step.type === 'rest' ? '' : '⏱️');
         const label = (step.title || '').trim() || (step.type === 'rest' ? 'Rest' : `Step ${idx + 1}`);
         const meta = step.type === 'reps' ? `${step.reps} reps` : formatMMSS(step.duration);
-        if (titleEl) titleEl.textContent = `#${idx + 1} ${icon} ${label}`;
+        if (titleEl) titleEl.textContent = icon ? `#${idx + 1} ${icon} ${label}` : `#${idx + 1} ${label}`;
         if (metaEl) {
           metaEl.textContent = meta;
           metaEl.className = `step-compact-meta ${step.type}`;
@@ -2045,8 +2155,7 @@
 
       function renderEditorSteps() {
         const container = byId('editor-steps-list');
-        const countEl = byId('editor-step-count');
-        if (countEl) countEl.textContent = String(draftSteps.length);
+        if (byId('editor-step-count')) byId('editor-step-count').textContent = String(draftSteps.length);
         if (!container) return;
         container.innerHTML = '';
 
@@ -2055,7 +2164,7 @@
           const card = document.createElement('div');
           card.className = `step-card type-${step.type}${isExpanded ? '' : ' compact'}`;
 
-          const icon = step.type === 'reps' ? '🔁' : (step.type === 'rest' ? '❤️' : '⏱️');
+          const icon = step.type === 'reps' ? '🔁' : (step.type === 'rest' ? '' : '⏱️');
           const label = (step.title || '').trim() || (step.type === 'rest' ? 'Rest' : `Step ${idx + 1}`);
           const meta = step.type === 'reps' ? `${step.reps} reps` : formatMMSS(step.duration);
 
@@ -2081,20 +2190,18 @@
 
           const imageHtml = step.image
             ? `<div class="img-thumb-wrap"><img src="${step.image}" alt="Step preview" /></div>
-               <button type="button" class="btn btn-secondary btn-sm" data-step-act="pick-img" data-idx="${idx}">Upload</button>
+               <button type="button" class="btn btn-secondary btn-sm" data-step-act="pick-img" data-idx="${idx}">Change</button>
                <button type="button" class="btn btn-secondary btn-sm" data-step-act="rm-img" data-idx="${idx}" style="color: var(--rose);">Remove</button>`
             : `<button type="button" class="btn btn-secondary btn-sm" data-step-act="pick-img" data-idx="${idx}">+ Upload Image</button>`;
 
           card.innerHTML = `
             <div class="step-card-top">
               <div class="step-compact-summary">
-                <span class="step-compact-title">#${idx + 1} ${icon} ${escapeHtml(label)}</span>
+                <span class="step-compact-title">${icon ? `#${idx + 1} ${icon} ${escapeHtml(label)}` : `#${idx + 1} ${escapeHtml(label)}`}</span>
                 <span class="step-compact-meta ${step.type}">${meta}</span>
               </div>
               <div class="step-card-actions">
-                <button type="button" class="step-expand-btn" data-step-act="toggle" data-idx="${idx}">
-                  ${isExpanded ? 'Done' : 'Edit'}
-                </button>
+                <button type="button" class="step-expand-btn" data-step-act="toggle" data-idx="${idx}">${isExpanded ? 'Done' : 'Edit'}</button>
                 <button type="button" class="mini-btn" data-step-act="up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''} aria-label="Move up">↑</button>
                 <button type="button" class="mini-btn" data-step-act="down" data-idx="${idx}" ${idx === draftSteps.length - 1 ? 'disabled' : ''} aria-label="Move down">↓</button>
                 <button type="button" class="mini-btn" data-step-act="del" data-idx="${idx}" style="color: var(--rose);" aria-label="Delete step">✕</button>
@@ -2131,10 +2238,8 @@
       }
 
       function saveEditor() {
-        const titleEl = byId('input-routine-title');
-        const notesEl = byId('input-routine-notes');
-        const title = (titleEl && titleEl.value.trim()) || 'Untitled Routine';
-        const notes = notesEl ? notesEl.value.trim() : '';
+        const title = (byId('input-routine-title') && byId('input-routine-title').value.trim()) || 'Untitled Routine';
+        const notes = byId('input-routine-notes') ? byId('input-routine-notes').value.trim() : '';
 
         const cleanedSteps = draftSteps.map((s, idx) => normalizeStep({
           ...s,
@@ -2145,22 +2250,13 @@
         if (editingRoutineId) {
           const idx = routines.findIndex((r) => r.id === editingRoutineId);
           if (idx !== -1) {
-            routines[idx] = {
-              ...routines[idx],
-              title,
-              notes,
-              restOverrideEnabled: false,
-              restOverrideSeconds: settings.defaultRestSeconds,
-              steps: cleanedSteps
-            };
+            routines[idx] = { ...routines[idx], title, notes, steps: cleanedSteps };
           }
         } else {
           routines.unshift({
             id: uid(),
             title,
             notes,
-            restOverrideEnabled: false,
-            restOverrideSeconds: settings.defaultRestSeconds,
             viewMode: 'full',
             completedCount: 0,
             steps: cleanedSteps
@@ -2191,22 +2287,15 @@
         ensureAudioContext();
         showView('view-runner');
 
-        if (settings.readyEnabled && settings.readySeconds > 0) {
-          enterGetReady();
-        } else {
-          enterStep(0);
-        }
+        if (settings.readyEnabled && settings.readySeconds > 0) enterGetReady();
+        else enterStep(0);
       }
 
       function setFooterMode(mode) {
-        const r = byId('footer-ready');
-        const t = byId('footer-timer');
-        const s = byId('footer-rest');
-        const p = byId('footer-reps');
-        if (r) r.classList.toggle('hidden', mode !== 'ready');
-        if (t) t.classList.toggle('hidden', mode !== 'timer');
-        if (s) s.classList.toggle('hidden', mode !== 'rest');
-        if (p) p.classList.toggle('hidden', mode !== 'reps');
+        if (byId('footer-ready')) byId('footer-ready').classList.toggle('hidden', mode !== 'ready');
+        if (byId('footer-timer')) byId('footer-timer').classList.toggle('hidden', mode !== 'timer');
+        if (byId('footer-rest'))  byId('footer-rest').classList.toggle('hidden', mode !== 'rest');
+        if (byId('footer-reps'))  byId('footer-reps').classList.toggle('hidden', mode !== 'reps');
       }
 
       function enterGetReady() {
@@ -2218,16 +2307,10 @@
         if (byId('runner-routine-name')) byId('runner-routine-name').textContent = activeRoutine.title;
         if (byId('runner-step-counter')) byId('runner-step-counter').textContent = 'Starting soon';
         const fill = byId('runner-progress-fill');
-        if (fill) {
-          fill.style.width = '0%';
-          fill.style.background = 'var(--indigo)';
-        }
+        if (fill) { fill.style.width = '0%'; fill.style.background = 'var(--indigo)'; }
 
         const badge = byId('runner-badge');
-        if (badge) {
-          badge.className = 'badge badge-indigo';
-          badge.textContent = '⏳ Get Ready';
-        }
+        if (badge) { badge.className = 'badge badge-indigo'; badge.textContent = '⏳ Get Ready'; }
 
         if (byId('runner-step-title')) byId('runner-step-title').textContent = 'Get Ready';
         if (byId('runner-notes-pill')) byId('runner-notes-pill').classList.add('hidden');
@@ -2235,10 +2318,7 @@
         if (byId('runner-time-adjust')) byId('runner-time-adjust').classList.add('hidden');
 
         const display = byId('runner-big-display');
-        if (display) {
-          display.className = 'runner-big-display ready';
-          display.textContent = String(timeRemaining);
-        }
+        if (display) { display.className = 'runner-big-display ready'; display.textContent = String(timeRemaining); }
         if (byId('runner-sub-label')) byId('runner-sub-label').textContent = 'Starting in';
 
         if (byId('runner-up-next-label')) byId('runner-up-next-label').textContent = 'First Step';
@@ -2282,16 +2362,9 @@
 
         const badge = byId('runner-badge');
         if (badge) {
-          if (step.type === 'rest') {
-            badge.className = 'badge badge-sky';
-            badge.textContent = '❤️ Rest';
-          } else if (step.type === 'reps') {
-            badge.className = 'badge badge-indigo';
-            badge.textContent = '🔁 Reps';
-          } else {
-            badge.className = 'badge badge-emerald';
-            badge.textContent = '⏱️ Timer';
-          }
+          if (step.type === 'rest') { badge.className = 'badge badge-sky'; badge.textContent = 'Rest'; }
+          else if (step.type === 'reps') { badge.className = 'badge badge-indigo'; badge.textContent = '🔁 Reps'; }
+          else { badge.className = 'badge badge-emerald'; badge.textContent = '⏱️ Timer'; }
         }
 
         if (byId('runner-step-title')) byId('runner-step-title').textContent = step.title;
@@ -2299,25 +2372,15 @@
         const notesPill = byId('runner-notes-pill');
         const sNotes = (step.notes || '').trim();
         if (notesPill) {
-          if (sNotes) {
-            notesPill.textContent = sNotes;
-            notesPill.classList.remove('hidden');
-          } else {
-            notesPill.textContent = '';
-            notesPill.classList.add('hidden');
-          }
+          if (sNotes) { notesPill.textContent = sNotes; notesPill.classList.remove('hidden'); }
+          else { notesPill.textContent = ''; notesPill.classList.add('hidden'); }
         }
 
         const imgWrap = byId('runner-image-wrap');
         const imgEl = byId('runner-step-image');
         if (imgWrap && imgEl) {
-          if (step.image) {
-            imgEl.src = step.image;
-            imgWrap.classList.remove('hidden');
-          } else {
-            imgEl.src = '';
-            imgWrap.classList.add('hidden');
-          }
+          if (step.image) { imgEl.src = step.image; imgWrap.classList.remove('hidden'); }
+          else { imgEl.src = ''; imgWrap.classList.add('hidden'); }
         }
 
         if (byId('runner-up-next-label')) byId('runner-up-next-label').textContent = 'Up Next';
@@ -2326,20 +2389,15 @@
           byId('runner-up-next-meta').textContent = next ? (next.type === 'reps' ? `${next.reps} reps` : formatMMSS(next.duration)) : 'Final step';
         }
 
-        const prevTimer = byId('btn-prev-timer');
-        const prevReps = byId('btn-prev-reps');
-        if (prevTimer) prevTimer.disabled = index === 0;
-        if (prevReps) prevReps.disabled = index === 0;
+        if (byId('btn-prev-timer')) byId('btn-prev-timer').disabled = index === 0;
+        if (byId('btn-prev-reps'))  byId('btn-prev-reps').disabled = index === 0;
 
         const display = byId('runner-big-display');
         const subLabel = byId('runner-sub-label');
         const adjustRow = byId('runner-time-adjust');
 
         if (step.type === 'reps') {
-          if (display) {
-            display.className = 'runner-big-display reps';
-            display.textContent = String(step.reps);
-          }
+          if (display) { display.className = 'runner-big-display reps'; display.textContent = String(step.reps); }
           if (subLabel) subLabel.textContent = 'Target Reps';
           if (adjustRow) adjustRow.classList.add('hidden');
           setFooterMode('reps');
@@ -2347,18 +2405,14 @@
         } else {
           const isRest = step.type === 'rest';
           timeRemaining = Math.max(1, parseInt(step.duration, 10) || 30);
-          if (display) {
-            display.className = isRest ? 'runner-big-display rest' : 'runner-big-display timer';
-            display.textContent = formatMMSS(timeRemaining);
-          }
+          if (display) { display.className = isRest ? 'runner-big-display rest' : 'runner-big-display timer'; display.textContent = formatMMSS(timeRemaining); }
           if (subLabel) subLabel.textContent = isRest ? 'Recover' : 'Running';
           if (adjustRow) adjustRow.classList.remove('hidden');
           document.querySelectorAll('.time-adj-btn').forEach((b) => b.classList.toggle('rest-mode', isRest));
           setFooterMode(isRest ? 'rest' : 'timer');
           const toggleBtn = byId(isRest ? 'btn-rest-toggle' : 'btn-timer-toggle');
           if (toggleBtn) toggleBtn.textContent = 'Pause';
-          if (isRest) cueRestStart();
-          else cueStepTransition();
+          if (isRest) cueRestStart(); else cueStepTransition();
           startCountdownLoop();
         }
       }
@@ -2400,22 +2454,15 @@
       function adjustTimer(delta) {
         if (runnerPhase !== 'step') return;
         timeRemaining = Math.max(1, timeRemaining + delta);
-        const display = byId('runner-big-display');
-        if (display) display.textContent = formatMMSS(timeRemaining);
+        if (byId('runner-big-display')) byId('runner-big-display').textContent = formatMMSS(timeRemaining);
         buzz(20);
       }
 
       function advanceRunner() {
         stopRunnerTimer();
-        if (runnerPhase === 'ready') {
-          enterStep(0);
-          return;
-        }
+        if (runnerPhase === 'ready') { enterStep(0); return; }
         const nextIndex = currentStepIndex + 1;
-        if (nextIndex >= activeRoutine.steps.length) {
-          finishRoutine();
-          return;
-        }
+        if (nextIndex >= activeRoutine.steps.length) { finishRoutine(); return; }
         enterStep(nextIndex);
       }
 
@@ -2425,9 +2472,21 @@
         const idx = routines.findIndex((r) => r.id === activeRoutine.id);
         if (idx !== -1) routines[idx].completedCount = activeRoutine.completedCount;
         saveRoutines();
-        renderHome();
 
         const elapsed = Math.round((Date.now() - runStartTime) / 1000);
+        const stamp = normalizeHistoryStamp({
+          id: uid(),
+          routineId: activeRoutine.id,
+          routineTitle: activeRoutine.title,
+          completedAt: new Date().toISOString(),
+          elapsedSeconds: elapsed,
+          stepCount: activeRoutine.steps.length
+        });
+        historyLog.unshift(stamp);
+        saveHistory();
+        renderHistory();
+        renderHome();
+
         const count = activeRoutine.completedCount;
         if (byId('complete-routine-name')) byId('complete-routine-name').textContent = activeRoutine.title;
         if (byId('complete-count-badge')) byId('complete-count-badge').textContent = `✓ Completed ${count} time${count === 1 ? '' : 's'}`;
@@ -2441,26 +2500,17 @@
          9. SETTINGS & BACKUP
          ======================================================================= */
       function syncSettingsUI() {
-        const readyEl = byId('setting-ready-enabled');
-        const autoRestEl = byId('setting-auto-rest');
-        const restSecEl = byId('setting-rest-seconds');
-        const soundEl = byId('setting-sound');
-        const vibEl = byId('setting-vibrate');
-
-        if (readyEl) readyEl.checked = Boolean(settings.readyEnabled);
+        if (byId('setting-ready-enabled')) byId('setting-ready-enabled').checked = Boolean(settings.readyEnabled);
         document.querySelectorAll('.ready-preset').forEach((btn) => {
           btn.classList.toggle('active', Number(btn.dataset.readySec) === Number(settings.readySeconds));
         });
-
-        if (autoRestEl) autoRestEl.checked = Boolean(settings.autoRestByDefault);
-        if (restSecEl) restSecEl.value = String(settings.defaultRestSeconds);
+        if (byId('setting-auto-rest')) byId('setting-auto-rest').checked = Boolean(settings.autoRestByDefault);
+        if (byId('setting-rest-seconds')) byId('setting-rest-seconds').value = String(settings.defaultRestSeconds);
         document.querySelectorAll('.rest-preset').forEach((btn) => {
           btn.classList.toggle('active', Number(btn.dataset.restSec) === Number(settings.defaultRestSeconds));
         });
-
-        if (soundEl) soundEl.checked = Boolean(settings.soundEnabled);
-        if (vibEl) vibEl.checked = Boolean(settings.vibrateEnabled);
-        syncEditorRestUI();
+        if (byId('setting-sound')) byId('setting-sound').checked = Boolean(settings.soundEnabled);
+        if (byId('setting-vibrate')) byId('setting-vibrate').checked = Boolean(settings.vibrateEnabled);
       }
 
       function buildBackupJson() {
@@ -2469,34 +2519,29 @@
           version: 1,
           exportedAt: new Date().toISOString(),
           settings,
-          routines
+          routines,
+          history: historyLog
         }, null, 2);
       }
 
       function importBackupJson(rawText) {
-        if (!rawText || !rawText.trim()) {
-          showToast('No JSON provided');
-          return;
-        }
+        if (!rawText || !rawText.trim()) { showToast('No JSON provided'); return; }
         let parsed;
-        try {
-          parsed = JSON.parse(rawText);
-        } catch (e) {
-          showToast('Invalid JSON format');
-          return;
-        }
+        try { parsed = JSON.parse(rawText); }
+        catch (e) { showToast('Invalid JSON format'); return; }
 
         const incoming = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.routines) ? parsed.routines : null);
-        if (!incoming || !incoming.length) {
-          showToast('No routines found in backup');
-          return;
-        }
+        if (!incoming || !incoming.length) { showToast('No routines found in backup'); return; }
 
         const sanitized = incoming.map((r) => {
           const norm = normalizeRoutine(r);
           if (importMode === 'merge') norm.id = uid();
           return norm;
         });
+
+        const incomingHistory = (!Array.isArray(parsed) && Array.isArray(parsed.history))
+          ? parsed.history.map(normalizeHistoryStamp)
+          : null;
 
         if (importMode === 'replace') {
           routines = sanitized;
@@ -2505,20 +2550,37 @@
             saveSettings();
             syncSettingsUI();
           }
+          if (incomingHistory !== null) {
+            historyLog = incomingHistory;
+            saveHistory();
+          }
         } else {
           routines = [...sanitized, ...routines];
+          if (incomingHistory && incomingHistory.length) {
+            const existingIds = new Set(historyLog.map((h) => h.id));
+            const merged = incomingHistory.filter((h) => !existingIds.has(h.id));
+            historyLog = [...merged, ...historyLog];
+            saveHistory();
+          }
         }
 
         saveRoutines();
         renderHome();
+        renderHistory();
         showToast(`Imported ${sanitized.length} routine${sanitized.length === 1 ? '' : 's'} (${importMode})`);
       }
 
       /* =======================================================================
-         10. EVENT BINDING & INITIALIZATION
+         10. EVENT BINDING
          ======================================================================= */
       function bindEvents() {
         onClick('btn-new-routine', () => openEditor(null));
+
+        onClick('btn-open-history', () => {
+          selectedStampId = null;
+          renderHistory();
+          showView('view-history');
+        });
 
         onClick('btn-open-settings', () => {
           syncSettingsUI();
@@ -2529,6 +2591,8 @@
           });
           showView('view-settings');
         });
+
+        onClick('btn-history-back', () => showView('view-home'));
 
         const routinesListEl = byId('routines-list');
         if (routinesListEl) {
@@ -2544,15 +2608,11 @@
               [routines[idx - 1], routines[idx]] = [routines[idx], routines[idx - 1]];
               saveRoutines();
               renderHome();
-              return;
-            }
-            if (act === 'move-down' && idx < routines.length - 1) {
+            } else if (act === 'move-down' && idx < routines.length - 1) {
               [routines[idx], routines[idx + 1]] = [routines[idx + 1], routines[idx]];
               saveRoutines();
               renderHome();
-              return;
-            }
-            if (act === 'toggle-view') {
+            } else if (act === 'toggle-view') {
               routine.viewMode = routine.viewMode === 'compact' ? 'full' : 'compact';
               saveRoutines();
               renderHome();
@@ -2562,20 +2622,20 @@
               openEditor(routine);
             } else if (act === 'reset-count') {
               openConfirm(
-                'Reset completion count?',
-                `Reset "${routine.title}" back to 0 completed times?`,
-                'Yes, Reset',
+                'Reset Count',
+                `Reset completion count for "${routine.title}" to 0?`,
+                'Reset',
                 () => {
                   routine.completedCount = 0;
                   saveRoutines();
                   renderHome();
-                  showToast('Count reset to 0');
+                  showToast('Completion count reset');
                 }
               );
             } else if (act === 'delete') {
               openConfirm(
-                'Delete routine?',
-                `Permanently delete "${routine.title}"?`,
+                'Delete Routine',
+                `Delete "${routine.title}"? This cannot be undone.`,
                 'Delete',
                 () => {
                   routines = routines.filter((r) => r.id !== routine.id);
@@ -2588,33 +2648,54 @@
           });
         }
 
+        onClick('btn-history-back', () => {
+          selectedStampId = null;
+          showView('view-home');
+        });
+
+        const historyListEl = byId('history-list');
+        if (historyListEl) {
+          historyListEl.addEventListener('click', (e) => {
+            const delBtn = e.target.closest('button[data-delete-stamp]');
+            if (delBtn) {
+              e.stopPropagation();
+              const stampId = delBtn.dataset.deleteStamp;
+              historyLog = historyLog.filter((h) => h.id !== stampId);
+              selectedStampId = null;
+              saveHistory();
+              renderHistory();
+              showToast('Stamp deleted');
+              return;
+            }
+
+            const stampCard = e.target.closest('.passport-stamp[data-stamp-id]');
+            if (stampCard) {
+              const stampId = stampCard.dataset.stampId;
+              selectedStampId = (selectedStampId === stampId) ? null : stampId;
+              renderHistory();
+              return;
+            }
+
+            if (selectedStampId !== null) {
+              selectedStampId = null;
+              renderHistory();
+            }
+          });
+        }
+
         onClick('btn-editor-back', () => showView('view-home'));
         onClick('btn-editor-save', saveEditor);
-
-        onClick('btn-collapse-all-steps', () => {
-          expandedStepIds.clear();
-          renderEditorSteps();
-        });
-        onClick('btn-expand-all-steps', () => {
-          expandedStepIds = new Set(draftSteps.map((s) => s.id));
-          renderEditorSteps();
-        });
+        onClick('btn-collapse-all-steps', () => { expandedStepIds.clear(); renderEditorSteps(); });
+        onClick('btn-expand-all-steps', () => { expandedStepIds = new Set(draftSteps.map((s) => s.id)); renderEditorSteps(); });
 
         document.querySelectorAll('[data-add-type]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const type = btn.dataset.addType;
-            const autoRestSec = getEditorAutoRestSeconds();
+            const autoRestSec = settings.autoRestByDefault ? (parseInt(settings.defaultRestSeconds, 10) || 30) : 0;
             const lastStep = draftSteps[draftSteps.length - 1];
 
             if (type !== 'rest' && autoRestSec > 0 && lastStep && lastStep.type !== 'rest') {
-              draftSteps.push(normalizeStep({
-                type: 'rest',
-                title: 'Rest',
-                duration: autoRestSec,
-                reps: 1,
-                notes: '',
-                image: null
-              }, draftSteps.length));
+              draftSteps.push(normalizeStep({ type: 'rest', title: 'Rest', duration: autoRestSec, reps: 1 }, draftSteps.length));
             }
 
             const newStep = normalizeStep({
@@ -2626,7 +2707,6 @@
 
             draftSteps.push(newStep);
             expandedStepIds = new Set([newStep.id]);
-
             renderEditorSteps();
             setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 30);
           });
@@ -2655,12 +2735,8 @@
             if (!step) return;
 
             if (act === 'toggle') {
-              if (expandedStepIds.has(step.id)) {
-                expandedStepIds.delete(step.id);
-              } else {
-                expandedStepIds.clear();
-                expandedStepIds.add(step.id);
-              }
+              if (expandedStepIds.has(step.id)) expandedStepIds.delete(step.id);
+              else { expandedStepIds.clear(); expandedStepIds.add(step.id); }
               renderEditorSteps();
             } else if (act === 'up' && idx > 0) {
               [draftSteps[idx - 1], draftSteps[idx]] = [draftSteps[idx], draftSteps[idx - 1]];
@@ -2669,10 +2745,7 @@
               [draftSteps[idx], draftSteps[idx + 1]] = [draftSteps[idx + 1], draftSteps[idx]];
               renderEditorSteps();
             } else if (act === 'del') {
-              if (draftSteps.length <= 1) {
-                showToast('A routine needs at least 1 step');
-                return;
-              }
+              if (draftSteps.length <= 1) { showToast('A routine needs at least 1 step'); return; }
               expandedStepIds.delete(step.id);
               draftSteps.splice(idx, 1);
               renderEditorSteps();
@@ -2722,55 +2795,34 @@
           });
         }
 
-        onClick('btn-runner-exit', () => {
-          stopRunnerTimer();
-          showView('view-home');
-        });
+        onClick('btn-runner-exit', () => { stopRunnerTimer(); showView('view-home'); });
         onClick('btn-ready-skip', advanceRunner);
         onClick('btn-timer-toggle', toggleRunnerPause);
         onClick('btn-rest-toggle', toggleRunnerPause);
         onClick('btn-next-timer', advanceRunner);
         onClick('btn-rest-skip', advanceRunner);
         onClick('btn-reps-done', advanceRunner);
-        onClick('btn-prev-timer', () => {
-          if (currentStepIndex > 0) enterStep(currentStepIndex - 1);
-        });
-        onClick('btn-prev-reps', () => {
-          if (currentStepIndex > 0) enterStep(currentStepIndex - 1);
-        });
+        onClick('btn-prev-timer', () => { if (currentStepIndex > 0) enterStep(currentStepIndex - 1); });
+        onClick('btn-prev-reps',  () => { if (currentStepIndex > 0) enterStep(currentStepIndex - 1); });
         document.querySelectorAll('.time-adj-btn').forEach((btn) => {
           btn.addEventListener('click', () => adjustTimer(parseInt(btn.dataset.adjust, 10) || 0));
         });
 
-        onClick('btn-complete-again', () => {
-          if (activeRoutine) startRunner(activeRoutine);
-          else showView('view-home');
-        });
+        onClick('btn-complete-again', () => { if (activeRoutine) startRunner(activeRoutine); else showView('view-home'); });
+        onClick('btn-complete-history', () => { renderHistory(); showView('view-history'); });
         onClick('btn-complete-home', () => showView('view-home'));
 
         onClick('runner-image-wrap', () => {
           const imgEl = byId('runner-step-image');
-          const titleEl = byId('runner-step-title');
-          const lightImg = byId('lightbox-img');
-          const lightCap = byId('lightbox-caption');
-          const lightModal = byId('modal-lightbox');
           if (!imgEl || !imgEl.src) return;
-          if (lightImg) lightImg.src = imgEl.src;
-          if (lightCap) lightCap.textContent = titleEl ? titleEl.textContent : '';
-          if (lightModal) lightModal.classList.add('open');
+          if (byId('lightbox-img')) byId('lightbox-img').src = imgEl.src;
+          if (byId('lightbox-caption')) byId('lightbox-caption').textContent = byId('runner-step-title') ? byId('runner-step-title').textContent : '';
+          if (byId('modal-lightbox')) byId('modal-lightbox').classList.add('open');
         });
-        onClick('btn-close-lightbox', () => {
-          const lightModal = byId('modal-lightbox');
-          if (lightModal) lightModal.classList.remove('open');
-        });
-        onClick('modal-lightbox', (e) => {
-          if (e.target.id === 'modal-lightbox') e.currentTarget.classList.remove('open');
-        });
+        onClick('btn-close-lightbox', () => { if (byId('modal-lightbox')) byId('modal-lightbox').classList.remove('open'); });
+        onClick('modal-lightbox', (e) => { if (e.target.id === 'modal-lightbox') e.currentTarget.classList.remove('open'); });
 
-        onClick('btn-settings-back', () => {
-          renderHome();
-          showView('view-home');
-        });
+        onClick('btn-settings-back', () => { renderHome(); showView('view-home'); });
         document.querySelectorAll('#view-settings .accordion-header').forEach((hdr) => {
           hdr.addEventListener('click', () => {
             const card = hdr.closest('.accordion-card');
@@ -2781,102 +2833,38 @@
         });
 
         const readyEl = byId('setting-ready-enabled');
-        if (readyEl) {
-          readyEl.addEventListener('change', (e) => {
-            settings.readyEnabled = e.target.checked;
-            saveSettings();
-          });
-        }
+        if (readyEl) readyEl.addEventListener('change', (e) => { settings.readyEnabled = e.target.checked; saveSettings(); });
         document.querySelectorAll('.ready-preset').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            settings.readySeconds = Number(btn.dataset.readySec) || 3;
-            saveSettings();
-            syncSettingsUI();
-          });
+          btn.addEventListener('click', () => { settings.readySeconds = Number(btn.dataset.readySec) || 3; saveSettings(); syncSettingsUI(); });
         });
 
         const autoRestEl = byId('setting-auto-rest');
-        if (autoRestEl) {
-          autoRestEl.addEventListener('change', (e) => {
-            settings.autoRestByDefault = e.target.checked;
-            saveSettings();
-            syncEditorRestUI();
-          });
-        }
+        if (autoRestEl) autoRestEl.addEventListener('change', (e) => { settings.autoRestByDefault = e.target.checked; saveSettings(); });
         const restSecEl = byId('setting-rest-seconds');
-        if (restSecEl) {
-          restSecEl.addEventListener('input', (e) => {
-            settings.defaultRestSeconds = Math.max(5, Math.min(600, parseInt(e.target.value, 10) || 30));
-            saveSettings();
-            syncSettingsUI();
-          });
-        }
-        onClick('btn-setting-rest-minus', () => {
-          settings.defaultRestSeconds = Math.max(5, settings.defaultRestSeconds - 5);
-          saveSettings();
-          syncSettingsUI();
-        });
-        onClick('btn-setting-rest-plus', () => {
-          settings.defaultRestSeconds = Math.min(600, settings.defaultRestSeconds + 5);
-          saveSettings();
-          syncSettingsUI();
-        });
+        if (restSecEl) restSecEl.addEventListener('input', (e) => { settings.defaultRestSeconds = Math.max(5, Math.min(600, parseInt(e.target.value, 10) || 30)); saveSettings(); syncSettingsUI(); });
+        onClick('btn-setting-rest-minus', () => { settings.defaultRestSeconds = Math.max(5, settings.defaultRestSeconds - 5); saveSettings(); syncSettingsUI(); });
+        onClick('btn-setting-rest-plus',  () => { settings.defaultRestSeconds = Math.min(600, settings.defaultRestSeconds + 5); saveSettings(); syncSettingsUI(); });
         document.querySelectorAll('.rest-preset').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            settings.defaultRestSeconds = Number(btn.dataset.restSec) || 30;
-            saveSettings();
-            syncSettingsUI();
-          });
+          btn.addEventListener('click', () => { settings.defaultRestSeconds = Number(btn.dataset.restSec) || 30; saveSettings(); syncSettingsUI(); });
         });
 
         const soundEl = byId('setting-sound');
-        if (soundEl) {
-          soundEl.addEventListener('change', (e) => {
-            settings.soundEnabled = e.target.checked;
-            saveSettings();
-          });
-        }
+        if (soundEl) soundEl.addEventListener('change', (e) => { settings.soundEnabled = e.target.checked; saveSettings(); });
         const vibEl = byId('setting-vibrate');
-        if (vibEl) {
-          vibEl.addEventListener('change', (e) => {
-            settings.vibrateEnabled = e.target.checked;
-            saveSettings();
-          });
-        }
-        onClick('btn-test-sound', () => {
-          ensureAudioContext();
-          cueStepTransition();
-          showToast('Playing test chime');
-        });
-
-        onClick('btn-reset-all-counts', () => {
-          openConfirm(
-            'Reset all completion counts?',
-            'This will set the completion tick counter to 0 for every routine.',
-            'Yes, Reset All',
-            () => {
-              routines.forEach((r) => { r.completedCount = 0; });
-              saveRoutines();
-              renderHome();
-              showToast('All counts reset to 0');
-            }
-          );
-        });
+        if (vibEl) vibEl.addEventListener('change', (e) => { settings.vibrateEnabled = e.target.checked; saveSettings(); });
+        onClick('btn-test-sound', () => { ensureAudioContext(); cueStepTransition(); showToast('Playing test chime'); });
 
         const setImportMode = (mode) => {
           importMode = mode === 'replace' ? 'replace' : 'merge';
-          const mergeBtn = byId('btn-import-mode-merge');
-          const replaceBtn = byId('btn-import-mode-replace');
-          if (mergeBtn) mergeBtn.classList.toggle('active', importMode === 'merge');
-          if (replaceBtn) replaceBtn.classList.toggle('active', importMode === 'replace');
+          if (byId('btn-import-mode-merge')) byId('btn-import-mode-merge').classList.toggle('active', importMode === 'merge');
+          if (byId('btn-import-mode-replace')) byId('btn-import-mode-replace').classList.toggle('active', importMode === 'replace');
         };
         onClick('btn-import-mode-merge', () => setImportMode('merge'));
         onClick('btn-import-mode-replace', () => setImportMode('replace'));
 
         onClick('btn-export-json', () => {
           const jsonStr = buildBackupJson();
-          const ta = byId('textarea-backup-json');
-          if (ta) ta.value = jsonStr;
+          if (byId('textarea-backup-json')) byId('textarea-backup-json').value = jsonStr;
           try {
             const blob = new Blob([jsonStr], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
@@ -2893,10 +2881,7 @@
           }
         });
 
-        onClick('btn-import-json', () => {
-          const inp = byId('input-import-file');
-          if (inp) inp.click();
-        });
+        onClick('btn-import-json', () => { if (byId('input-import-file')) byId('input-import-file').click(); });
         const importFileEl = byId('input-import-file');
         if (importFileEl) {
           importFileEl.addEventListener('change', (e) => {
@@ -2916,12 +2901,8 @@
           ta.value = buildBackupJson();
           ta.focus();
           ta.select();
-          try {
-            document.execCommand('copy');
-            showToast('Backup JSON copied');
-          } catch (e) {
-            showToast('Selected — copy manually');
-          }
+          try { document.execCommand('copy'); showToast('Backup JSON copied'); }
+          catch (e) { showToast('Selected — copy manually'); }
         });
 
         onClick('btn-import-pasted', () => {
@@ -2930,9 +2911,7 @@
         });
 
         onClick('btn-confirm-cancel', closeConfirm);
-        onClick('modal-confirm', (e) => {
-          if (e.target.id === 'modal-confirm') closeConfirm();
-        });
+        onClick('modal-confirm', (e) => { if (e.target.id === 'modal-confirm') closeConfirm(); });
         onClick('btn-confirm-ok', () => {
           const fn = confirmHandler;
           closeConfirm();
@@ -2943,6 +2922,7 @@
       loadData();
       bindEvents();
       renderHome();
+      renderHistory();
       syncSettingsUI();
     });
   </script>
